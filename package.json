@@ -1,0 +1,13 @@
+{
+  "name": "asa-asa",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.13.1",
+  "scripts": {
+    "dev:mobile": "pnpm --filter @asa-asa/mobile start",
+    "dev:api": "pnpm --filter @asa-asa/api start:dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test"
+  }
+}
