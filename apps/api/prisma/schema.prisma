@@ -7,3 +7,97 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum UserRole {
+  ADMIN  @map("admin")
+  MEMBER @map("member")
+
+  @@map("user_role")
+}
+
+enum MonthlyBookStatus {
+  ACTIVE   @map("active")
+  ARCHIVED @map("archived")
+
+  @@map("monthly_book_status")
+}
+
+enum AnswerVisibility {
+  PUBLIC  @map("public")
+  PRIVATE @map("private")
+
+  @@map("answer_visibility")
+}
+
+model Profile {
+  id        String   @id @db.Uuid
+  email     String
+  nickname  String
+  role      UserRole @default(MEMBER)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  monthlyBooks MonthlyBook[] @relation("MonthlyBookCreator")
+  questions    Question[]    @relation("QuestionCreator")
+  answers      Answer[]
+
+  @@map("profiles")
+}
+
+model MonthlyBook {
+  id            String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title         String
+  author        String
+  coverImageUrl String?           @map("cover_image_url")
+  description   String?
+  year          Int
+  month         Int
+  meetingDate   DateTime?         @map("meeting_date") @db.Timestamptz
+  status        MonthlyBookStatus @default(ACTIVE)
+  createdBy     String            @map("created_by") @db.Uuid
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+
+  creator   Profile    @relation("MonthlyBookCreator", fields: [createdBy], references: [id])
+  questions Question[]
+
+  @@index([status])
+  @@index([year, month])
+  @@map("monthly_books")
+}
+
+model Question {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  monthlyBookId String   @map("monthly_book_id") @db.Uuid
+  content       String
+  displayOrder  Int      @map("display_order")
+  createdBy     String   @map("created_by") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  monthlyBook MonthlyBook @relation(fields: [monthlyBookId], references: [id], onDelete: Cascade)
+  creator     Profile     @relation("QuestionCreator", fields: [createdBy], references: [id])
+  answers     Answer[]
+
+  @@unique([monthlyBookId, displayOrder])
+  @@index([monthlyBookId, displayOrder])
+  @@map("questions")
+}
+
+model Answer {
+  id         String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  questionId String           @map("question_id") @db.Uuid
+  userId     String           @map("user_id") @db.Uuid
+  content    String
+  visibility AnswerVisibility @default(PRIVATE)
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user     Profile  @relation(fields: [userId], references: [id])
+
+  @@unique([questionId, userId])
+  @@index([questionId])
+  @@index([userId])
+  @@index([questionId, visibility])
+  @@map("answers")
+}

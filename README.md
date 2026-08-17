@@ -105,3 +105,19 @@ cp apps/api/.env.example apps/api/.env
 ```
 
 Do not commit real Supabase keys or database credentials.
+
+### Supabase Database URL
+
+For local Prisma commands, prefer the Supabase **Session pooler** connection string if the direct database host is unreachable from your network.
+
+The direct connection usually looks like:
+
+```txt
+postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres
+```
+
+The Session pooler connection usually looks like:
+
+```txt
+postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres
+```
