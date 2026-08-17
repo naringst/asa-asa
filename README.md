@@ -67,6 +67,13 @@ Supabase Postgres
 | `apps/mobile` | Expo mobile client |
 | `apps/api` | NestJS backend API |
 | `packages/shared` | Shared TypeScript types and schemas |
+| `docs/product-plan.md` | MVP product plan |
+| `docs/database-design.md` | MVP database design |
+
+## Planning Documents
+
+- [Product Plan](./docs/product-plan.md)
+- [Database Design](./docs/database-design.md)
 
 ## Getting Started
 
