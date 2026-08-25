@@ -8,7 +8,7 @@
     "dev:api": "pnpm --filter @asa-asa/api start:dev",
     "build:mobile:web": "pnpm --filter @asa-asa/mobile build:web",
     "build:api": "pnpm --filter @asa-asa/api build",
-    "build": "pnpm -r build",
+    "build": "cd apps/mobile && npx expo export --platform web --output-dir ../../dist",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test"
   }
