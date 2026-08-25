@@ -17,11 +17,12 @@ import { useTheme } from '@/hooks/use-theme';
 import { supabase } from '@/lib/supabase';
 
 const Accent = {
-  green: '#4F7D68',
-  greenDark: '#315746',
-  paper: '#F7F1E8',
-  ink: '#15181C',
-  line: '#D9DBDF',
+  brand: '#172554',
+  green: '#172554',
+  greenDark: '#172554',
+  paper: '#F8FAFC',
+  ink: '#1D1D1F',
+  line: '#D1D1D6',
   white: '#FFFFFF',
 } as const;
 
@@ -335,16 +336,18 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     alignItems: 'center',
-    paddingHorizontal: Spacing.four,
+    paddingHorizontal: Spacing.three,
   },
   content: {
     width: '100%',
-    maxWidth: 440,
+    maxWidth: 430,
     flexGrow: 1,
-    paddingVertical: Spacing.four,
+    paddingTop: Spacing.three,
+    paddingBottom: Spacing.five,
   },
   header: {
     gap: Spacing.one,
+    paddingHorizontal: Spacing.one,
   },
   brand: {
     fontSize: 18,
@@ -357,10 +360,10 @@ const styles = StyleSheet.create({
   },
   hero: {
     flex: 1,
-    minHeight: 360,
+    minHeight: 326,
     justifyContent: 'center',
-    gap: Spacing.five,
-    paddingVertical: Spacing.five,
+    gap: Spacing.four,
+    paddingVertical: Spacing.four,
   },
   bookStack: {
     height: 190,
@@ -386,9 +389,9 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
     justifyContent: 'space-between',
     shadowColor: Accent.ink,
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.12,
-    shadowRadius: 28,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.1,
+    shadowRadius: 24,
     elevation: 5,
   },
   bookTopLine: {
@@ -405,7 +408,7 @@ const styles = StyleSheet.create({
   },
   bookDivider: {
     height: 1,
-    backgroundColor: '#E3D9CA',
+    backgroundColor: '#D8DEE9',
   },
   bookLines: {
     gap: Spacing.two,
@@ -413,7 +416,7 @@ const styles = StyleSheet.create({
   bookLine: {
     height: 7,
     borderRadius: 4,
-    backgroundColor: '#D8CCBA',
+    backgroundColor: '#D8DEE9',
   },
   bookLineLong: {
     width: '86%',
@@ -428,9 +431,9 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
   },
   title: {
-    fontSize: 34,
-    lineHeight: 42,
-    fontWeight: 700,
+    fontSize: 32,
+    lineHeight: 39,
+    fontWeight: 800,
     letterSpacing: 0,
   },
   description: {
@@ -439,13 +442,18 @@ const styles = StyleSheet.create({
   },
   form: {
     gap: Spacing.three,
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Accent.line,
+    backgroundColor: Accent.white,
+    padding: Spacing.three,
   },
   modeSwitch: {
     flexDirection: 'row',
     gap: Spacing.one,
     borderRadius: 8,
     padding: Spacing.one,
-    backgroundColor: '#ECEEF1',
+    backgroundColor: '#E9E9ED',
   },
   modeOption: {
     flex: 1,
@@ -474,7 +482,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   input: {
-    minHeight: 54,
+    minHeight: 52,
     borderRadius: 8,
     borderWidth: 1,
     paddingHorizontal: Spacing.three,
@@ -482,11 +490,11 @@ const styles = StyleSheet.create({
     fontWeight: 500,
   },
   loginButton: {
-    minHeight: 56,
+    minHeight: 52,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Accent.ink,
+    backgroundColor: Accent.brand,
     marginTop: Spacing.one,
   },
   loginButtonDisabled: {
@@ -511,7 +519,7 @@ const styles = StyleSheet.create({
   },
   helpLink: {
     alignSelf: 'center',
-    color: Accent.greenDark,
+    color: Accent.brand,
     paddingVertical: Spacing.one,
   },
   footer: {

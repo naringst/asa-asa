@@ -9,10 +9,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 const Accent = {
   ink: '#15181C',
-  greenDark: '#315746',
-  mint: '#E7F0EA',
-  orange: '#B77945',
-  orangeSoft: '#F3E4D4',
+  brand: '#172554',
+  greenDark: '#172554',
+  mint: '#E8EEF8',
+  orange: '#172554',
+  orangeSoft: '#EEF2FF',
   white: '#FFFFFF',
 } as const;
 
@@ -39,7 +40,11 @@ export default function QuestionDetailScreen() {
             <View style={styles.topBarSpacer} />
           </View>
 
-          <View style={[styles.questionPanel, { backgroundColor: theme.backgroundElement }]}>
+          <View
+            style={[
+              styles.questionPanel,
+              { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+            ]}>
             <View style={styles.questionNumber}>
               <ThemedText style={styles.questionNumberText}>{question.order}</ThemedText>
             </View>
@@ -80,14 +85,22 @@ export default function QuestionDetailScreen() {
           <View style={styles.section}>
             <ThemedText style={styles.sectionTitle}>내 답변</ThemedText>
             {question.myAnswer ? (
-              <View style={[styles.answerPreview, { borderColor: theme.backgroundSelected }]}>
+              <View
+                style={[
+                  styles.answerPreview,
+                  { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+                ]}>
                 <ThemedText style={styles.answerText}>{question.myAnswer}</ThemedText>
                 <ThemedText type="smallBold" style={styles.visibilityText}>
                   공개
                 </ThemedText>
               </View>
             ) : (
-              <View style={[styles.emptyState, { borderColor: theme.backgroundSelected }]}>
+              <View
+                style={[
+                  styles.emptyState,
+                  { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+                ]}>
                 <ThemedText style={styles.emptyTitle}>아직 답변하지 않았어요</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
                   짧게라도 먼저 적어두면 모임 전에 생각을 이어가기 좋아요.
@@ -110,15 +123,15 @@ const styles = StyleSheet.create({
   },
   container: {
     width: '100%',
-    maxWidth: 520,
+    maxWidth: 560,
     alignSelf: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.four,
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.three,
     paddingBottom: Spacing.six,
     gap: Spacing.four,
   },
   topBar: {
-    minHeight: 38,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -128,13 +141,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   backText: {
-    color: Accent.greenDark,
+    color: Accent.brand,
   },
   topBarSpacer: {
     width: 30,
   },
   questionPanel: {
     borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
     padding: Spacing.four,
     gap: Spacing.three,
   },
@@ -153,8 +167,8 @@ const styles = StyleSheet.create({
     fontWeight: 800,
   },
   questionText: {
-    fontSize: 28,
-    lineHeight: 36,
+    fontSize: 25,
+    lineHeight: 33,
     fontWeight: 800,
     letterSpacing: 0,
   },
@@ -166,7 +180,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Accent.ink,
+    backgroundColor: Accent.brand,
   },
   primaryButtonText: {
     color: Accent.white,
@@ -177,12 +191,12 @@ const styles = StyleSheet.create({
   secondaryButton: {
     minHeight: 54,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
   },
   secondaryButtonText: {
-    color: Accent.greenDark,
+    color: Accent.brand,
     fontSize: 16,
     lineHeight: 22,
     fontWeight: 800,
@@ -198,7 +212,7 @@ const styles = StyleSheet.create({
   },
   answerPreview: {
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     padding: Spacing.three,
     gap: Spacing.three,
   },
@@ -216,7 +230,7 @@ const styles = StyleSheet.create({
   },
   emptyState: {
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     padding: Spacing.three,
     gap: Spacing.one,
   },

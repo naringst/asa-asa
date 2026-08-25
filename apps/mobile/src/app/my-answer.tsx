@@ -10,9 +10,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 const Accent = {
   ink: '#15181C',
-  green: '#4F7D68',
-  greenDark: '#315746',
-  orange: '#B77945',
+  brand: '#172554',
+  green: '#172554',
+  greenDark: '#172554',
+  orange: '#172554',
   white: '#FFFFFF',
 } as const;
 
@@ -52,7 +53,11 @@ export default function MyAnswerScreen() {
             <View style={styles.topBarSpacer} />
           </View>
 
-          <View style={[styles.questionPanel, { backgroundColor: theme.backgroundElement }]}>
+          <View
+            style={[
+              styles.questionPanel,
+              { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+            ]}>
             <ThemedText type="smallBold" style={styles.questionIndex}>
               질문 {question.order}
             </ThemedText>
@@ -96,7 +101,7 @@ export default function MyAnswerScreen() {
                 onPress={() => setVisibility('public')}
                 style={[
                   styles.visibilityOption,
-                  { borderColor: theme.backgroundSelected },
+                  { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
                   visibility === 'public' && styles.visibilityActive,
                 ]}>
                 <ThemedText
@@ -117,7 +122,7 @@ export default function MyAnswerScreen() {
                 onPress={() => setVisibility('private')}
                 style={[
                   styles.visibilityOption,
-                  { borderColor: theme.backgroundSelected },
+                  { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
                   visibility === 'private' && styles.visibilityActive,
                 ]}>
                 <ThemedText
@@ -166,15 +171,15 @@ const styles = StyleSheet.create({
   },
   container: {
     width: '100%',
-    maxWidth: 520,
+    maxWidth: 560,
     alignSelf: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.four,
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.three,
     paddingBottom: Spacing.six,
     gap: Spacing.four,
   },
   topBar: {
-    minHeight: 38,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -184,13 +189,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   backText: {
-    color: Accent.greenDark,
+    color: Accent.brand,
   },
   topBarSpacer: {
     width: 30,
   },
   questionPanel: {
     borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
     padding: Spacing.four,
     gap: Spacing.two,
   },
@@ -198,8 +204,8 @@ const styles = StyleSheet.create({
     color: Accent.orange,
   },
   questionText: {
-    fontSize: 24,
-    lineHeight: 32,
+    fontSize: 23,
+    lineHeight: 31,
     fontWeight: 800,
     letterSpacing: 0,
   },
@@ -220,7 +226,7 @@ const styles = StyleSheet.create({
   editor: {
     minHeight: 220,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     padding: Spacing.three,
     fontSize: 16,
     lineHeight: 24,
@@ -231,12 +237,12 @@ const styles = StyleSheet.create({
   },
   visibilityOption: {
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     padding: Spacing.three,
     gap: Spacing.one,
   },
   visibilityActive: {
-    borderColor: Accent.green,
+    borderColor: Accent.brand,
   },
   visibilityTitle: {
     fontSize: 16,
@@ -244,14 +250,14 @@ const styles = StyleSheet.create({
     fontWeight: 800,
   },
   visibilityTitleActive: {
-    color: Accent.greenDark,
+    color: Accent.brand,
   },
   saveButton: {
     minHeight: 56,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Accent.ink,
+    backgroundColor: Accent.brand,
   },
   saveButtonDisabled: {
     opacity: 0.42,

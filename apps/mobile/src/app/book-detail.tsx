@@ -1,6 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BookCover } from '@/components/book-cover';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { currentBook } from '@/data/current-book';
@@ -9,12 +10,13 @@ import { router } from 'expo-router';
 
 const Accent = {
   ink: '#15181C',
-  green: '#4F7D68',
-  greenDark: '#315746',
+  brand: '#172554',
+  green: '#172554',
+  greenDark: '#172554',
   paper: '#F7F1E8',
   paperLine: '#E3D9CA',
-  orange: '#B77945',
-  orangeSoft: '#F3E4D4',
+  orange: '#172554',
+  orangeSoft: '#EEF2FF',
   border: '#D9DBDF',
   white: '#FFFFFF',
 } as const;
@@ -39,15 +41,13 @@ export default function BookDetailScreen() {
             <View style={styles.topBarSpacer} />
           </View>
 
-          <View style={styles.hero}>
+          <View
+            style={[
+              styles.hero,
+              { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+            ]}>
             <View style={styles.coverWrap}>
-              <View style={styles.coverShadow} />
-              <View style={styles.cover}>
-                <View style={styles.coverMark} />
-                <ThemedText style={styles.coverTitle}>{currentBook.title}</ThemedText>
-                <View style={styles.coverDivider} />
-                <ThemedText style={styles.coverAuthor}>{currentBook.author}</ThemedText>
-              </View>
+              <BookCover title={currentBook.title} width={168} />
             </View>
 
             <View style={styles.bookInfo}>
@@ -65,13 +65,21 @@ export default function BookDetailScreen() {
           </View>
 
           <View style={styles.metaGrid}>
-            <View style={[styles.metaItem, { borderColor: theme.backgroundSelected }]}>
+            <View
+              style={[
+                styles.metaItem,
+                { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+              ]}>
               <ThemedText style={styles.metaValue}>{currentBook.meetingDate}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 모임 일정
               </ThemedText>
             </View>
-            <View style={[styles.metaItem, { borderColor: theme.backgroundSelected }]}>
+            <View
+              style={[
+                styles.metaItem,
+                { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+              ]}>
               <ThemedText style={styles.metaValue}>{currentBook.totalQuestions}개</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 질문
@@ -93,7 +101,11 @@ export default function BookDetailScreen() {
             </ThemedText>
           </View>
 
-          <View style={styles.questionList}>
+          <View
+            style={[
+              styles.questionList,
+              { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+            ]}>
             {currentBook.questions.map((question) => (
               <Pressable
                 accessibilityRole="button"
@@ -135,15 +147,15 @@ const styles = StyleSheet.create({
   },
   container: {
     width: '100%',
-    maxWidth: 520,
+    maxWidth: 560,
     alignSelf: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.four,
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.three,
     paddingBottom: Spacing.six,
     gap: Spacing.four,
   },
   topBar: {
-    minHeight: 38,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -153,75 +165,31 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   backText: {
-    color: Accent.greenDark,
+    color: Accent.brand,
   },
   topBarSpacer: {
     width: 30,
   },
   hero: {
     gap: Spacing.four,
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: Spacing.three,
   },
   coverWrap: {
-    height: 230,
+    height: 274,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  coverShadow: {
-    position: 'absolute',
-    width: 174,
-    height: 210,
-    borderRadius: 8,
-    backgroundColor: Accent.green,
-    transform: [{ rotate: '-8deg' }, { translateX: -18 }],
-    opacity: 0.18,
-  },
-  cover: {
-    width: 178,
-    height: 226,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: Accent.border,
-    backgroundColor: Accent.paper,
-    padding: Spacing.three,
-    justifyContent: 'space-between',
-    shadowColor: Accent.ink,
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.12,
-    shadowRadius: 28,
-    elevation: 5,
-  },
-  coverMark: {
-    width: 42,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: Accent.orange,
-  },
-  coverTitle: {
-    color: Accent.ink,
-    fontSize: 36,
-    lineHeight: 42,
-    fontWeight: 800,
-    letterSpacing: 0,
-  },
-  coverDivider: {
-    height: 1,
-    backgroundColor: Accent.paperLine,
-  },
-  coverAuthor: {
-    color: Accent.ink,
-    fontSize: 15,
-    lineHeight: 22,
-    fontWeight: 700,
   },
   bookInfo: {
     gap: Spacing.two,
   },
   monthLabel: {
-    color: Accent.greenDark,
+    color: Accent.brand,
   },
   title: {
-    fontSize: 36,
-    lineHeight: 44,
+    fontSize: 31,
+    lineHeight: 38,
     fontWeight: 800,
     letterSpacing: 0,
   },
@@ -241,7 +209,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 96,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     padding: Spacing.three,
     justifyContent: 'space-between',
   },
@@ -256,7 +224,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Accent.ink,
+    backgroundColor: Accent.brand,
   },
   primaryButtonText: {
     color: Accent.white,
@@ -274,12 +242,13 @@ const styles = StyleSheet.create({
     letterSpacing: 0,
   },
   questionList: {
-    gap: Spacing.two,
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
   },
   questionItem: {
     minHeight: 88,
-    borderRadius: 8,
-    borderWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,

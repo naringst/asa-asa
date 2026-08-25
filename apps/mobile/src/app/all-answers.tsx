@@ -8,9 +8,10 @@ import { useTheme } from '@/hooks/use-theme';
 import { router, useLocalSearchParams } from 'expo-router';
 
 const Accent = {
-  greenDark: '#315746',
-  mint: '#E7F0EA',
-  orange: '#B77945',
+  brand: '#172554',
+  greenDark: '#172554',
+  mint: '#E8EEF8',
+  orange: '#172554',
 } as const;
 
 export default function AllAnswersScreen() {
@@ -36,7 +37,11 @@ export default function AllAnswersScreen() {
             <View style={styles.topBarSpacer} />
           </View>
 
-          <View style={[styles.questionPanel, { backgroundColor: theme.backgroundElement }]}>
+          <View
+            style={[
+              styles.questionPanel,
+              { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+            ]}>
             <ThemedText type="smallBold" style={styles.questionIndex}>
               질문 {question.order}
             </ThemedText>
@@ -57,7 +62,13 @@ export default function AllAnswersScreen() {
               {publicAnswers.map((answer) => (
                 <View
                   key={answer.id}
-                  style={[styles.answerItem, { borderColor: theme.backgroundSelected }]}>
+                  style={[
+                    styles.answerItem,
+                    {
+                      backgroundColor: theme.backgroundElement,
+                      borderColor: theme.backgroundSelected,
+                    },
+                  ]}>
                   <View style={styles.answerHeader}>
                     <View style={styles.avatar}>
                       <ThemedText style={styles.avatarText}>{answer.nickname.slice(0, 1)}</ThemedText>
@@ -74,7 +85,11 @@ export default function AllAnswersScreen() {
               ))}
             </View>
           ) : (
-            <View style={[styles.emptyState, { borderColor: theme.backgroundSelected }]}>
+            <View
+              style={[
+                styles.emptyState,
+                { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+              ]}>
               <ThemedText style={styles.emptyTitle}>아직 공개 답변이 없어요</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 내가 먼저 답변을 공개하면 다른 멤버도 읽을 수 있어요.
@@ -96,15 +111,15 @@ const styles = StyleSheet.create({
   },
   container: {
     width: '100%',
-    maxWidth: 520,
+    maxWidth: 560,
     alignSelf: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.four,
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.three,
     paddingBottom: Spacing.six,
     gap: Spacing.four,
   },
   topBar: {
-    minHeight: 38,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -114,13 +129,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   backText: {
-    color: Accent.greenDark,
+    color: Accent.brand,
   },
   topBarSpacer: {
     width: 30,
   },
   questionPanel: {
     borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
     padding: Spacing.four,
     gap: Spacing.two,
   },
@@ -128,8 +144,8 @@ const styles = StyleSheet.create({
     color: Accent.orange,
   },
   questionText: {
-    fontSize: 24,
-    lineHeight: 32,
+    fontSize: 23,
+    lineHeight: 31,
     fontWeight: 800,
     letterSpacing: 0,
   },
@@ -147,7 +163,7 @@ const styles = StyleSheet.create({
   },
   answerItem: {
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     padding: Spacing.three,
     gap: Spacing.three,
   },
@@ -184,7 +200,7 @@ const styles = StyleSheet.create({
   },
   emptyState: {
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     padding: Spacing.three,
     gap: Spacing.one,
   },

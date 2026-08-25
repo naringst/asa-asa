@@ -8,9 +8,10 @@ import { useTheme } from '@/hooks/use-theme';
 import { router } from 'expo-router';
 
 const Accent = {
-  greenDark: '#315746',
-  orange: '#B77945',
-  orangeSoft: '#F3E4D4',
+  brand: '#172554',
+  greenDark: '#172554',
+  orange: '#172554',
+  orangeSoft: '#EEF2FF',
 } as const;
 
 export default function QuestionsScreen() {
@@ -43,7 +44,11 @@ export default function QuestionsScreen() {
             </ThemedText>
           </View>
 
-          <View style={styles.questionList}>
+          <View
+            style={[
+              styles.questionList,
+              { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+            ]}>
             {currentBook.questions.map((question) => (
               <Pressable
                 accessibilityRole="button"
@@ -85,15 +90,15 @@ const styles = StyleSheet.create({
   },
   container: {
     width: '100%',
-    maxWidth: 520,
+    maxWidth: 560,
     alignSelf: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.four,
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.three,
     paddingBottom: Spacing.six,
     gap: Spacing.four,
   },
   topBar: {
-    minHeight: 38,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -103,7 +108,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   backText: {
-    color: Accent.greenDark,
+    color: Accent.brand,
   },
   topBarSpacer: {
     width: 30,
@@ -112,11 +117,11 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   monthLabel: {
-    color: Accent.greenDark,
+    color: Accent.brand,
   },
   title: {
-    fontSize: 34,
-    lineHeight: 42,
+    fontSize: 31,
+    lineHeight: 38,
     fontWeight: 800,
     letterSpacing: 0,
   },
@@ -125,12 +130,13 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   questionList: {
-    gap: Spacing.two,
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
   },
   questionItem: {
     minHeight: 96,
-    borderRadius: 8,
-    borderWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
