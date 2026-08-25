@@ -1,0 +1,199 @@
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import { currentBook, getQuestionById } from '@/data/current-book';
+import { useTheme } from '@/hooks/use-theme';
+import { router, useLocalSearchParams } from 'expo-router';
+
+const Accent = {
+  greenDark: '#315746',
+  mint: '#E7F0EA',
+  orange: '#B77945',
+} as const;
+
+export default function AllAnswersScreen() {
+  const theme = useTheme();
+  const { questionId } = useLocalSearchParams<{ questionId?: string }>();
+  const question = getQuestionById(questionId);
+  const publicAnswers = currentBook.publicAnswers[question.id] ?? [];
+
+  return (
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <View style={styles.container}>
+          <View style={styles.topBar}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.back()}
+              style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}>
+              <ThemedText type="smallBold" style={styles.backText}>
+                이전
+              </ThemedText>
+            </Pressable>
+            <ThemedText type="smallBold">전체 답변</ThemedText>
+            <View style={styles.topBarSpacer} />
+          </View>
+
+          <View style={[styles.questionPanel, { backgroundColor: theme.backgroundElement }]}>
+            <ThemedText type="smallBold" style={styles.questionIndex}>
+              질문 {question.order}
+            </ThemedText>
+            <ThemedText style={styles.questionText}>{question.content}</ThemedText>
+          </View>
+
+          <View style={styles.sectionHeader}>
+            <View>
+              <ThemedText style={styles.sectionTitle}>공개 답변</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                멤버들이 공개한 답변 {publicAnswers.length}개
+              </ThemedText>
+            </View>
+          </View>
+
+          {publicAnswers.length > 0 ? (
+            <View style={styles.answerList}>
+              {publicAnswers.map((answer) => (
+                <View
+                  key={answer.id}
+                  style={[styles.answerItem, { borderColor: theme.backgroundSelected }]}>
+                  <View style={styles.answerHeader}>
+                    <View style={styles.avatar}>
+                      <ThemedText style={styles.avatarText}>{answer.nickname.slice(0, 1)}</ThemedText>
+                    </View>
+                    <View style={styles.answerMeta}>
+                      <ThemedText style={styles.nickname}>{answer.nickname}</ThemedText>
+                      <ThemedText type="small" themeColor="textSecondary">
+                        {answer.createdAt}
+                      </ThemedText>
+                    </View>
+                  </View>
+                  <ThemedText style={styles.answerText}>{answer.content}</ThemedText>
+                </View>
+              ))}
+            </View>
+          ) : (
+            <View style={[styles.emptyState, { borderColor: theme.backgroundSelected }]}>
+              <ThemedText style={styles.emptyTitle}>아직 공개 답변이 없어요</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                내가 먼저 답변을 공개하면 다른 멤버도 읽을 수 있어요.
+              </ThemedText>
+            </View>
+          )}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
+  container: {
+    width: '100%',
+    maxWidth: 520,
+    alignSelf: 'center',
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.four,
+    paddingBottom: Spacing.six,
+    gap: Spacing.four,
+  },
+  topBar: {
+    minHeight: 38,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  backButton: {
+    minHeight: 38,
+    justifyContent: 'center',
+  },
+  backText: {
+    color: Accent.greenDark,
+  },
+  topBarSpacer: {
+    width: 30,
+  },
+  questionPanel: {
+    borderRadius: 8,
+    padding: Spacing.four,
+    gap: Spacing.two,
+  },
+  questionIndex: {
+    color: Accent.orange,
+  },
+  questionText: {
+    fontSize: 24,
+    lineHeight: 32,
+    fontWeight: 800,
+    letterSpacing: 0,
+  },
+  sectionHeader: {
+    gap: Spacing.one,
+  },
+  sectionTitle: {
+    fontSize: 24,
+    lineHeight: 31,
+    fontWeight: 800,
+    letterSpacing: 0,
+  },
+  answerList: {
+    gap: Spacing.three,
+  },
+  answerItem: {
+    borderRadius: 8,
+    borderWidth: 1,
+    padding: Spacing.three,
+    gap: Spacing.three,
+  },
+  answerHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  avatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Accent.mint,
+  },
+  avatarText: {
+    color: Accent.greenDark,
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: 800,
+  },
+  answerMeta: {
+    flex: 1,
+  },
+  nickname: {
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: 800,
+  },
+  answerText: {
+    fontSize: 16,
+    lineHeight: 25,
+  },
+  emptyState: {
+    borderRadius: 8,
+    borderWidth: 1,
+    padding: Spacing.three,
+    gap: Spacing.one,
+  },
+  emptyTitle: {
+    fontSize: 17,
+    lineHeight: 24,
+    fontWeight: 800,
+  },
+  pressed: {
+    opacity: 0.72,
+  },
+});

@@ -6,6 +6,8 @@
   "scripts": {
     "dev:mobile": "pnpm --filter @asa-asa/mobile start",
     "dev:api": "pnpm --filter @asa-asa/api start:dev",
+    "build:mobile:web": "pnpm --filter @asa-asa/mobile build:web",
+    "build:api": "pnpm --filter @asa-asa/api build",
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test"

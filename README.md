@@ -74,6 +74,7 @@ Supabase Postgres
 
 - [Product Plan](./docs/product-plan.md)
 - [Database Design](./docs/database-design.md)
+- [Web Deployment](./docs/deployment.md)
 
 ## Getting Started
 
@@ -93,6 +94,13 @@ Run the API server:
 
 ```bash
 pnpm dev:api
+```
+
+Build for web deployment:
+
+```bash
+pnpm build:api
+pnpm build:mobile:web
 ```
 
 ## Environment
