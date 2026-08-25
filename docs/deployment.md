@@ -41,13 +41,15 @@ Notes:
 
 Deploy `apps/mobile` to a static hosting provider such as Vercel, Netlify, Cloudflare Pages, or any static file host.
 
+This repository includes a root `vercel.json`, so Vercel can build from the repository root.
+
 Recommended settings:
 
 ```txt
-Root directory: apps/mobile
+Root directory: .
 Install command: pnpm install --frozen-lockfile
-Build command: pnpm build:web
-Output directory: dist
+Build command: pnpm build:mobile:web
+Output directory: apps/mobile/dist
 ```
 
 Required environment variables:
