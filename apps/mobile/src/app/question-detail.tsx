@@ -1,10 +1,13 @@
+import { useQuery } from '@tanstack/react-query';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ScreenMessage } from '@/components/screen-message';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { currentBook, getQuestionById } from '@/data/current-book';
+import { findQuestion, useCurrentMonthlyBook } from '@/hooks/use-current-book';
 import { useTheme } from '@/hooks/use-theme';
+import { getPublicAnswers } from '@/lib/api';
 import { router, useLocalSearchParams } from 'expo-router';
 
 const Accent = {
@@ -20,8 +23,16 @@ const Accent = {
 export default function QuestionDetailScreen() {
   const theme = useTheme();
   const { questionId } = useLocalSearchParams<{ questionId?: string }>();
-  const question = getQuestionById(questionId);
-  const publicAnswerCount = currentBook.publicAnswers[question.id]?.length ?? 0;
+  const bookQuery = useCurrentMonthlyBook();
+  const currentBook = bookQuery.data;
+  const question = findQuestion(currentBook, questionId);
+
+  const publicAnswersQuery = useQuery({
+    queryKey: ['public-answers', question?.id],
+    queryFn: () => getPublicAnswers(question!.id),
+    enabled: Boolean(question?.id),
+  });
+  const publicAnswerCount = publicAnswersQuery.data?.length ?? 0;
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
@@ -40,74 +51,96 @@ export default function QuestionDetailScreen() {
             <View style={styles.topBarSpacer} />
           </View>
 
-          <View
-            style={[
-              styles.questionPanel,
-              { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-            ]}>
-            <View style={styles.questionNumber}>
-              <ThemedText style={styles.questionNumberText}>{question.order}</ThemedText>
-            </View>
-            <ThemedText style={styles.questionText}>{question.content}</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {currentBook.title} · {currentBook.author}
-            </ThemedText>
-          </View>
+          {bookQuery.isLoading ? <ScreenMessage title="질문을 불러오는 중입니다" /> : null}
 
-          <View style={styles.actionGroup}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() =>
-                router.push({ pathname: '/my-answer', params: { questionId: question.id } })
-              }
-              style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
-              <ThemedText style={styles.primaryButtonText}>
-                {question.answered ? '내 답변 수정' : '내 답변 쓰기'}
-              </ThemedText>
-            </Pressable>
+          {!bookQuery.isLoading && !question ? (
+            <ScreenMessage
+              title="질문을 찾을 수 없습니다"
+              description="목록에서 다시 선택해 주세요."
+            />
+          ) : null}
 
-            <Pressable
-              accessibilityRole="button"
-              onPress={() =>
-                router.push({ pathname: '/all-answers', params: { questionId: question.id } })
-              }
-              style={({ pressed }) => [
-                styles.secondaryButton,
-                { borderColor: theme.backgroundSelected },
-                pressed && styles.pressed,
-              ]}>
-              <ThemedText style={styles.secondaryButtonText}>
-                전체 답변 보기 · {publicAnswerCount}
-              </ThemedText>
-            </Pressable>
-          </View>
-
-          <View style={styles.section}>
-            <ThemedText style={styles.sectionTitle}>내 답변</ThemedText>
-            {question.myAnswer ? (
+          {currentBook && question ? (
+            <>
               <View
                 style={[
-                  styles.answerPreview,
-                  { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+                  styles.questionPanel,
+                  {
+                    backgroundColor: theme.backgroundElement,
+                    borderColor: theme.backgroundSelected,
+                  },
                 ]}>
-                <ThemedText style={styles.answerText}>{question.myAnswer}</ThemedText>
-                <ThemedText type="smallBold" style={styles.visibilityText}>
-                  공개
-                </ThemedText>
-              </View>
-            ) : (
-              <View
-                style={[
-                  styles.emptyState,
-                  { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-                ]}>
-                <ThemedText style={styles.emptyTitle}>아직 답변하지 않았어요</ThemedText>
+                <View style={styles.questionNumber}>
+                  <ThemedText style={styles.questionNumberText}>{question.order}</ThemedText>
+                </View>
+                <ThemedText style={styles.questionText}>{question.content}</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
-                  짧게라도 먼저 적어두면 모임 전에 생각을 이어가기 좋아요.
+                  {currentBook.title} · {currentBook.author}
                 </ThemedText>
               </View>
-            )}
-          </View>
+
+              <View style={styles.actionGroup}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() =>
+                    router.push({ pathname: '/my-answer', params: { questionId: question.id } })
+                  }
+                  style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
+                  <ThemedText style={styles.primaryButtonText}>
+                    {question.answered ? '내 답변 수정' : '내 답변 쓰기'}
+                  </ThemedText>
+                </Pressable>
+
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() =>
+                    router.push({ pathname: '/all-answers', params: { questionId: question.id } })
+                  }
+                  style={({ pressed }) => [
+                    styles.secondaryButton,
+                    { borderColor: theme.backgroundSelected },
+                    pressed && styles.pressed,
+                  ]}>
+                  <ThemedText style={styles.secondaryButtonText}>
+                    전체 답변 보기 · {publicAnswerCount}
+                  </ThemedText>
+                </Pressable>
+              </View>
+
+              <View style={styles.section}>
+                <ThemedText style={styles.sectionTitle}>내 답변</ThemedText>
+                {question.myAnswer ? (
+                  <View
+                    style={[
+                      styles.answerPreview,
+                      {
+                        backgroundColor: theme.backgroundElement,
+                        borderColor: theme.backgroundSelected,
+                      },
+                    ]}>
+                    <ThemedText style={styles.answerText}>{question.myAnswer}</ThemedText>
+                    <ThemedText type="smallBold" style={styles.visibilityText}>
+                      {question.myAnswerVisibility === 'private' ? '비공개' : '공개'}
+                    </ThemedText>
+                  </View>
+                ) : (
+                  <View
+                    style={[
+                      styles.emptyState,
+                      {
+                        backgroundColor: theme.backgroundElement,
+                        borderColor: theme.backgroundSelected,
+                      },
+                    ]}>
+                    <ThemedText style={styles.emptyTitle}>아직 답변하지 않았어요</ThemedText>
+                    <ThemedText type="small" themeColor="textSecondary">
+                      짧게라도 먼저 적어두면 모임 전에 생각을 이어가기 좋아요.
+                    </ThemedText>
+                  </View>
+                )}
+              </View>
+            </>
+          ) : null}
         </View>
       </ScrollView>
     </SafeAreaView>

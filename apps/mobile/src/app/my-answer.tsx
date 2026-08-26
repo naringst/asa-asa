@@ -1,11 +1,18 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { ScreenMessage } from '@/components/screen-message';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { getQuestionById } from '@/data/current-book';
+import {
+  currentMonthlyBookQueryKey,
+  findQuestion,
+  useCurrentMonthlyBook,
+} from '@/hooks/use-current-book';
 import { useTheme } from '@/hooks/use-theme';
+import { ApiError, saveAnswer } from '@/lib/api';
 import { router, useLocalSearchParams } from 'expo-router';
 
 const Accent = {
@@ -14,6 +21,7 @@ const Accent = {
   green: '#172554',
   greenDark: '#172554',
   orange: '#172554',
+  red: '#B42318',
   white: '#FFFFFF',
 } as const;
 
@@ -22,16 +30,47 @@ type Visibility = 'public' | 'private';
 export default function MyAnswerScreen() {
   const theme = useTheme();
   const { questionId } = useLocalSearchParams<{ questionId?: string }>();
-  const question = getQuestionById(questionId);
-  const [content, setContent] = useState(question.myAnswer ?? '');
+  const queryClient = useQueryClient();
+  const bookQuery = useCurrentMonthlyBook();
+  const question = findQuestion(bookQuery.data, questionId);
+
+  const [content, setContent] = useState('');
   const [visibility, setVisibility] = useState<Visibility>('public');
-  const [savedMessage, setSavedMessage] = useState('');
-  const canSave = content.trim().length > 0;
+  const [hydratedId, setHydratedId] = useState<string | null>(null);
+
+  // Seed the form from the loaded answer once, adjusting state during render
+  // (React's recommended alternative to a setState-in-effect).
+  if (question && hydratedId !== question.id) {
+    setContent(question.myAnswer ?? '');
+    setVisibility(question.myAnswerVisibility ?? 'public');
+    setHydratedId(question.id);
+  }
+
+  const saveMutation = useMutation({
+    mutationFn: () =>
+      saveAnswer({ questionId: question!.id, content, visibility }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: currentMonthlyBookQueryKey });
+      if (question) {
+        await queryClient.invalidateQueries({ queryKey: ['public-answers', question.id] });
+      }
+      router.back();
+    },
+  });
+
+  const canSave = content.trim().length > 0 && Boolean(question) && !saveMutation.isPending;
 
   function handleSave() {
     if (!canSave) return;
-    setSavedMessage('저장되었습니다. API 연결 전이라 현재 화면에서만 유지됩니다.');
+    saveMutation.mutate();
   }
+
+  const errorMessage =
+    saveMutation.error instanceof ApiError
+      ? saveMutation.error.message
+      : saveMutation.error
+        ? '저장에 실패했습니다. 다시 시도해 주세요.'
+        : '';
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
@@ -53,108 +92,129 @@ export default function MyAnswerScreen() {
             <View style={styles.topBarSpacer} />
           </View>
 
-          <View
-            style={[
-              styles.questionPanel,
-              { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-            ]}>
-            <ThemedText type="smallBold" style={styles.questionIndex}>
-              질문 {question.order}
-            </ThemedText>
-            <ThemedText style={styles.questionText}>{question.content}</ThemedText>
-          </View>
+          {bookQuery.isLoading ? <ScreenMessage title="질문을 불러오는 중입니다" /> : null}
 
-          <View style={styles.field}>
-            <View style={styles.fieldHeader}>
-              <ThemedText style={styles.sectionTitle}>답변</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {content.trim().length}자
-              </ThemedText>
-            </View>
-            <TextInput
-              multiline
-              onChangeText={(value) => {
-                setContent(value);
-                setSavedMessage('');
-              }}
-              placeholder="이 질문에 대한 생각을 적어보세요."
-              placeholderTextColor={theme.textSecondary}
-              style={[
-                styles.editor,
-                {
-                  backgroundColor: theme.backgroundElement,
-                  borderColor: theme.backgroundSelected,
-                  color: theme.text,
-                },
-              ]}
-              textAlignVertical="top"
-              value={content}
+          {!bookQuery.isLoading && !question ? (
+            <ScreenMessage
+              title="질문을 찾을 수 없습니다"
+              description="목록에서 다시 선택해 주세요."
             />
-          </View>
+          ) : null}
 
-          <View style={styles.field}>
-            <ThemedText style={styles.sectionTitle}>공개 범위</ThemedText>
-            <View style={styles.visibilityGroup}>
+          {question ? (
+            <>
+              <View
+                style={[
+                  styles.questionPanel,
+                  {
+                    backgroundColor: theme.backgroundElement,
+                    borderColor: theme.backgroundSelected,
+                  },
+                ]}>
+                <ThemedText type="smallBold" style={styles.questionIndex}>
+                  질문 {question.order}
+                </ThemedText>
+                <ThemedText style={styles.questionText}>{question.content}</ThemedText>
+              </View>
+
+              <View style={styles.field}>
+                <View style={styles.fieldHeader}>
+                  <ThemedText style={styles.sectionTitle}>답변</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {content.trim().length}자
+                  </ThemedText>
+                </View>
+                <TextInput
+                  multiline
+                  onChangeText={setContent}
+                  placeholder="이 질문에 대한 생각을 적어보세요."
+                  placeholderTextColor={theme.textSecondary}
+                  style={[
+                    styles.editor,
+                    {
+                      backgroundColor: theme.backgroundElement,
+                      borderColor: theme.backgroundSelected,
+                      color: theme.text,
+                    },
+                  ]}
+                  textAlignVertical="top"
+                  value={content}
+                />
+              </View>
+
+              <View style={styles.field}>
+                <ThemedText style={styles.sectionTitle}>공개 범위</ThemedText>
+                <View style={styles.visibilityGroup}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: visibility === 'public' }}
+                    onPress={() => setVisibility('public')}
+                    style={[
+                      styles.visibilityOption,
+                      {
+                        backgroundColor: theme.backgroundElement,
+                        borderColor: theme.backgroundSelected,
+                      },
+                      visibility === 'public' && styles.visibilityActive,
+                    ]}>
+                    <ThemedText
+                      style={[
+                        styles.visibilityTitle,
+                        visibility === 'public' && styles.visibilityTitleActive,
+                      ]}>
+                      공개
+                    </ThemedText>
+                    <ThemedText type="small" themeColor="textSecondary">
+                      다른 멤버가 볼 수 있어요.
+                    </ThemedText>
+                  </Pressable>
+
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: visibility === 'private' }}
+                    onPress={() => setVisibility('private')}
+                    style={[
+                      styles.visibilityOption,
+                      {
+                        backgroundColor: theme.backgroundElement,
+                        borderColor: theme.backgroundSelected,
+                      },
+                      visibility === 'private' && styles.visibilityActive,
+                    ]}>
+                    <ThemedText
+                      style={[
+                        styles.visibilityTitle,
+                        visibility === 'private' && styles.visibilityTitleActive,
+                      ]}>
+                      비공개
+                    </ThemedText>
+                    <ThemedText type="small" themeColor="textSecondary">
+                      나와 관리자만 볼 수 있어요.
+                    </ThemedText>
+                  </Pressable>
+                </View>
+              </View>
+
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ selected: visibility === 'public' }}
-                onPress={() => setVisibility('public')}
-                style={[
-                  styles.visibilityOption,
-                  { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-                  visibility === 'public' && styles.visibilityActive,
+                disabled={!canSave}
+                onPress={handleSave}
+                style={({ pressed }) => [
+                  styles.saveButton,
+                  !canSave && styles.saveButtonDisabled,
+                  pressed && canSave && styles.pressed,
                 ]}>
-                <ThemedText
-                  style={[
-                    styles.visibilityTitle,
-                    visibility === 'public' && styles.visibilityTitleActive,
-                  ]}>
-                  공개
-                </ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  다른 멤버가 볼 수 있어요.
+                <ThemedText style={styles.saveButtonText}>
+                  {saveMutation.isPending ? '저장 중…' : '저장'}
                 </ThemedText>
               </Pressable>
 
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: visibility === 'private' }}
-                onPress={() => setVisibility('private')}
-                style={[
-                  styles.visibilityOption,
-                  { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-                  visibility === 'private' && styles.visibilityActive,
-                ]}>
-                <ThemedText
-                  style={[
-                    styles.visibilityTitle,
-                    visibility === 'private' && styles.visibilityTitleActive,
-                  ]}>
-                  비공개
+              {errorMessage ? (
+                <ThemedText type="small" style={styles.errorText}>
+                  {errorMessage}
                 </ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  나와 관리자만 볼 수 있어요.
-                </ThemedText>
-              </Pressable>
-            </View>
-          </View>
-
-          <Pressable
-            accessibilityRole="button"
-            disabled={!canSave}
-            onPress={handleSave}
-            style={({ pressed }) => [
-              styles.saveButton,
-              !canSave && styles.saveButtonDisabled,
-              pressed && canSave && styles.pressed,
-            ]}>
-            <ThemedText style={styles.saveButtonText}>저장</ThemedText>
-          </Pressable>
-
-          {savedMessage ? (
-            <ThemedText type="small" style={styles.savedText}>
-              {savedMessage}
-            </ThemedText>
+              ) : null}
+            </>
           ) : null}
         </View>
       </ScrollView>
@@ -268,8 +328,8 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     fontWeight: 800,
   },
-  savedText: {
-    color: Accent.greenDark,
+  errorText: {
+    color: Accent.red,
     textAlign: 'center',
   },
   pressed: {

@@ -1,9 +1,10 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ScreenMessage } from '@/components/screen-message';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { currentBook } from '@/data/current-book';
+import { useCurrentMonthlyBook } from '@/hooks/use-current-book';
 import { useTheme } from '@/hooks/use-theme';
 import { router } from 'expo-router';
 
@@ -16,6 +17,8 @@ const Accent = {
 
 export default function QuestionsScreen() {
   const theme = useTheme();
+  const bookQuery = useCurrentMonthlyBook();
+  const currentBook = bookQuery.data;
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
@@ -34,47 +37,66 @@ export default function QuestionsScreen() {
             <View style={styles.topBarSpacer} />
           </View>
 
-          <View style={styles.header}>
-            <ThemedText type="smallBold" style={styles.monthLabel}>
-              {currentBook.monthLabel}
-            </ThemedText>
-            <ThemedText style={styles.title}>이번 달 질문</ThemedText>
-            <ThemedText style={styles.description} themeColor="textSecondary">
-              질문을 선택해서 내 답변을 작성하거나 다른 멤버들의 공개 답변을 볼 수 있어요.
-            </ThemedText>
-          </View>
+          {bookQuery.isLoading ? <ScreenMessage title="질문을 불러오는 중입니다" /> : null}
 
-          <View
-            style={[
-              styles.questionList,
-              { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-            ]}>
-            {currentBook.questions.map((question) => (
-              <Pressable
-                accessibilityRole="button"
-                key={question.id}
-                onPress={() =>
-                  router.push({ pathname: '/question-detail', params: { questionId: question.id } })
-                }
-                style={({ pressed }) => [
-                  styles.questionItem,
-                  { borderColor: theme.backgroundSelected },
-                  pressed && styles.pressed,
+          {!bookQuery.isLoading && !currentBook ? (
+            <ScreenMessage
+              title="진행 중인 책이 없습니다"
+              description="관리자가 이번 달 책을 등록하면 질문이 표시됩니다."
+            />
+          ) : null}
+
+          {currentBook ? (
+            <>
+              <View style={styles.header}>
+                <ThemedText type="smallBold" style={styles.monthLabel}>
+                  {currentBook.monthLabel}
+                </ThemedText>
+                <ThemedText style={styles.title}>이번 달 질문</ThemedText>
+                <ThemedText style={styles.description} themeColor="textSecondary">
+                  질문을 선택해서 내 답변을 작성하거나 다른 멤버들의 공개 답변을 볼 수 있어요.
+                </ThemedText>
+              </View>
+
+              <View
+                style={[
+                  styles.questionList,
+                  {
+                    backgroundColor: theme.backgroundElement,
+                    borderColor: theme.backgroundSelected,
+                  },
                 ]}>
-                <View style={styles.questionNumber}>
-                  <ThemedText style={styles.questionNumberText}>{question.order}</ThemedText>
-                </View>
-                <View style={styles.questionBody}>
-                  <ThemedText style={styles.questionText}>{question.content}</ThemedText>
-                  <ThemedText
-                    type="smallBold"
-                    style={question.answered ? styles.answeredText : styles.pendingText}>
-                    {question.answered ? '답변 완료' : '답변 필요'}
-                  </ThemedText>
-                </View>
-              </Pressable>
-            ))}
-          </View>
+                {currentBook.questions.map((question) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    key={question.id}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/question-detail',
+                        params: { questionId: question.id },
+                      })
+                    }
+                    style={({ pressed }) => [
+                      styles.questionItem,
+                      { borderColor: theme.backgroundSelected },
+                      pressed && styles.pressed,
+                    ]}>
+                    <View style={styles.questionNumber}>
+                      <ThemedText style={styles.questionNumberText}>{question.order}</ThemedText>
+                    </View>
+                    <View style={styles.questionBody}>
+                      <ThemedText style={styles.questionText}>{question.content}</ThemedText>
+                      <ThemedText
+                        type="smallBold"
+                        style={question.answered ? styles.answeredText : styles.pendingText}>
+                        {question.answered ? '답변 완료' : '답변 필요'}
+                      </ThemedText>
+                    </View>
+                  </Pressable>
+                ))}
+              </View>
+            </>
+          ) : null}
         </View>
       </ScrollView>
     </SafeAreaView>

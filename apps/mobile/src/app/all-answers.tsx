@@ -1,10 +1,13 @@
+import { useQuery } from '@tanstack/react-query';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ScreenMessage } from '@/components/screen-message';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { currentBook, getQuestionById } from '@/data/current-book';
+import { findQuestion, useCurrentMonthlyBook } from '@/hooks/use-current-book';
 import { useTheme } from '@/hooks/use-theme';
+import { getPublicAnswers } from '@/lib/api';
 import { router, useLocalSearchParams } from 'expo-router';
 
 const Accent = {
@@ -17,8 +20,15 @@ const Accent = {
 export default function AllAnswersScreen() {
   const theme = useTheme();
   const { questionId } = useLocalSearchParams<{ questionId?: string }>();
-  const question = getQuestionById(questionId);
-  const publicAnswers = currentBook.publicAnswers[question.id] ?? [];
+  const bookQuery = useCurrentMonthlyBook();
+  const question = findQuestion(bookQuery.data, questionId);
+
+  const publicAnswersQuery = useQuery({
+    queryKey: ['public-answers', question?.id],
+    queryFn: () => getPublicAnswers(question!.id),
+    enabled: Boolean(question?.id),
+  });
+  const publicAnswers = publicAnswersQuery.data ?? [];
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
@@ -37,65 +47,88 @@ export default function AllAnswersScreen() {
             <View style={styles.topBarSpacer} />
           </View>
 
-          <View
-            style={[
-              styles.questionPanel,
-              { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-            ]}>
-            <ThemedText type="smallBold" style={styles.questionIndex}>
-              질문 {question.order}
-            </ThemedText>
-            <ThemedText style={styles.questionText}>{question.content}</ThemedText>
-          </View>
+          {bookQuery.isLoading ? <ScreenMessage title="질문을 불러오는 중입니다" /> : null}
 
-          <View style={styles.sectionHeader}>
-            <View>
-              <ThemedText style={styles.sectionTitle}>공개 답변</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                멤버들이 공개한 답변 {publicAnswers.length}개
-              </ThemedText>
-            </View>
-          </View>
+          {!bookQuery.isLoading && !question ? (
+            <ScreenMessage
+              title="질문을 찾을 수 없습니다"
+              description="목록에서 다시 선택해 주세요."
+            />
+          ) : null}
 
-          {publicAnswers.length > 0 ? (
-            <View style={styles.answerList}>
-              {publicAnswers.map((answer) => (
+          {question ? (
+            <>
+              <View
+                style={[
+                  styles.questionPanel,
+                  {
+                    backgroundColor: theme.backgroundElement,
+                    borderColor: theme.backgroundSelected,
+                  },
+                ]}>
+                <ThemedText type="smallBold" style={styles.questionIndex}>
+                  질문 {question.order}
+                </ThemedText>
+                <ThemedText style={styles.questionText}>{question.content}</ThemedText>
+              </View>
+
+              <View style={styles.sectionHeader}>
+                <View>
+                  <ThemedText style={styles.sectionTitle}>공개 답변</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {publicAnswersQuery.isLoading
+                      ? '공개 답변을 불러오는 중입니다'
+                      : `멤버들이 공개한 답변 ${publicAnswers.length}개`}
+                  </ThemedText>
+                </View>
+              </View>
+
+              {publicAnswers.length > 0 ? (
+                <View style={styles.answerList}>
+                  {publicAnswers.map((answer) => (
+                    <View
+                      key={answer.id}
+                      style={[
+                        styles.answerItem,
+                        {
+                          backgroundColor: theme.backgroundElement,
+                          borderColor: theme.backgroundSelected,
+                        },
+                      ]}>
+                      <View style={styles.answerHeader}>
+                        <View style={styles.avatar}>
+                          <ThemedText style={styles.avatarText}>
+                            {answer.nickname.slice(0, 1)}
+                          </ThemedText>
+                        </View>
+                        <View style={styles.answerMeta}>
+                          <ThemedText style={styles.nickname}>{answer.nickname}</ThemedText>
+                          <ThemedText type="small" themeColor="textSecondary">
+                            {answer.createdAtLabel}
+                          </ThemedText>
+                        </View>
+                      </View>
+                      <ThemedText style={styles.answerText}>{answer.content}</ThemedText>
+                    </View>
+                  ))}
+                </View>
+              ) : !publicAnswersQuery.isLoading ? (
                 <View
-                  key={answer.id}
                   style={[
-                    styles.answerItem,
+                    styles.emptyState,
                     {
                       backgroundColor: theme.backgroundElement,
                       borderColor: theme.backgroundSelected,
                     },
                   ]}>
-                  <View style={styles.answerHeader}>
-                    <View style={styles.avatar}>
-                      <ThemedText style={styles.avatarText}>{answer.nickname.slice(0, 1)}</ThemedText>
-                    </View>
-                    <View style={styles.answerMeta}>
-                      <ThemedText style={styles.nickname}>{answer.nickname}</ThemedText>
-                      <ThemedText type="small" themeColor="textSecondary">
-                        {answer.createdAt}
-                      </ThemedText>
-                    </View>
-                  </View>
-                  <ThemedText style={styles.answerText}>{answer.content}</ThemedText>
+                  <ThemedText style={styles.emptyTitle}>아직 공개 답변이 없어요</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    내가 먼저 답변을 공개하면 다른 멤버도 읽을 수 있어요.
+                  </ThemedText>
                 </View>
-              ))}
-            </View>
-          ) : (
-            <View
-              style={[
-                styles.emptyState,
-                { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-              ]}>
-              <ThemedText style={styles.emptyTitle}>아직 공개 답변이 없어요</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                내가 먼저 답변을 공개하면 다른 멤버도 읽을 수 있어요.
-              </ThemedText>
-            </View>
-          )}
+              ) : null}
+            </>
+          ) : null}
         </View>
       </ScrollView>
     </SafeAreaView>
