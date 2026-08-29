@@ -20,5 +20,12 @@ export type CurrentMonthlyBookResponse = {
   meetingDateLabel: string | null;
   totalQuestions: number;
   answeredQuestions: number;
+  myReflection: string | null;
+  myReflectionVisibility: 'public' | 'private' | null;
+  meetingNote: string | null;
+  meetingNoteUpdatedAt: string | null;
+  meetingNoteUpdatedAtLabel: string | null;
+  canManageMeetingNote: boolean;
+  canGrantMeetingNoteEditor: boolean;
   questions: CurrentMonthlyBookQuestionResponse[];
 };

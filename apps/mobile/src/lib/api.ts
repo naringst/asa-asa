@@ -24,6 +24,13 @@ export type CurrentMonthlyBook = {
   meetingDateLabel: string | null;
   totalQuestions: number;
   answeredQuestions: number;
+  myReflection: string | null;
+  myReflectionVisibility: 'public' | 'private' | null;
+  meetingNote: string | null;
+  meetingNoteUpdatedAt: string | null;
+  meetingNoteUpdatedAtLabel: string | null;
+  canManageMeetingNote: boolean;
+  canGrantMeetingNoteEditor: boolean;
   questions: CurrentMonthlyBookQuestion[];
 };
 
@@ -35,10 +42,34 @@ export type PublicAnswer = {
   createdAtLabel: string;
 };
 
+export type PublicBookReflection = {
+  id: string;
+  nickname: string;
+  content: string;
+  createdAt: string;
+  createdAtLabel: string;
+};
+
 export type SaveAnswerInput = {
   questionId: string;
   content: string;
   visibility: 'public' | 'private';
+};
+
+export type SaveBookReflectionInput = {
+  monthlyBookId: string;
+  content: string;
+  visibility: 'public' | 'private';
+};
+
+export type SaveMeetingNoteInput = {
+  monthlyBookId: string;
+  content: string;
+};
+
+export type GrantMeetingNoteEditorInput = {
+  monthlyBookId: string;
+  email: string;
 };
 
 export class ApiError extends Error {
@@ -59,6 +90,8 @@ type MonthlyBookRow = {
   year: number;
   month: number;
   meeting_date: string | null;
+  book_reflections: BookReflectionRow[] | null;
+  meeting_notes: MeetingNoteRow[] | null;
   questions: QuestionRow[] | null;
 };
 
@@ -72,6 +105,22 @@ type QuestionRow = {
 type AnswerRow = {
   content: string;
   visibility: 'public' | 'private' | null;
+};
+
+type BookReflectionRow = {
+  content: string;
+  visibility: 'public' | 'private' | null;
+};
+
+type MeetingNoteRow = {
+  content: string;
+  updated_at: string;
+};
+
+type GrantMeetingNoteEditorRow = {
+  id: string;
+  email: string;
+  nickname: string;
 };
 
 type PublicAnswerRow = {
@@ -96,15 +145,18 @@ async function requireUserId(): Promise<string> {
 export async function getCurrentMonthlyBook(): Promise<CurrentMonthlyBook> {
   const userId = await requireUserId();
 
-  // Scope the nested `answers` embed to the current user so each question comes
-  // back with at most one answer (the caller's own).
+  // Scope nested user-owned embeds so each question/book comes back with at most
+  // one answer/reflection from the caller.
   const query = supabase
     .from('monthly_books')
     .select(
       `id, title, author, cover_image_url, description, year, month, meeting_date,
+       book_reflections ( content, visibility ),
+       meeting_notes ( content, updated_at ),
        questions ( id, content, display_order, answers ( content, visibility ) )`,
     )
     .eq('status', 'active')
+    .eq('book_reflections.user_id', userId)
     .eq('questions.answers.user_id', userId)
     .order('year', { ascending: false })
     .order('month', { ascending: false })
@@ -123,7 +175,10 @@ export async function getCurrentMonthlyBook(): Promise<CurrentMonthlyBook> {
     throw new ApiError('No active monthly book found', 404);
   }
 
-  return mapMonthlyBook(data);
+  const canManageMeetingNote = await canManageCurrentMeetingNote(data.id);
+  const canGrantMeetingNoteEditor = await isCurrentUserAdmin();
+
+  return mapMonthlyBook(data, canManageMeetingNote, canGrantMeetingNoteEditor);
 }
 
 export async function saveAnswer(input: SaveAnswerInput): Promise<void> {
@@ -156,6 +211,89 @@ export async function saveAnswer(input: SaveAnswerInput): Promise<void> {
   }
 }
 
+export async function saveBookReflection(input: SaveBookReflectionInput): Promise<void> {
+  const userId = await requireUserId();
+
+  const content = input.content.trim();
+
+  if (!content) {
+    throw new ApiError('Reflection content is empty', 400);
+  }
+
+  const { error } = await withTimeout(
+    supabase.from('book_reflections').upsert(
+      {
+        monthly_book_id: input.monthlyBookId,
+        user_id: userId,
+        content,
+        visibility: input.visibility,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'monthly_book_id,user_id' },
+    ),
+    'Save request timed out',
+  );
+
+  if (error) {
+    throw new ApiError(error.message || 'Failed to save reflection', 500);
+  }
+}
+
+export async function saveMeetingNote(input: SaveMeetingNoteInput): Promise<void> {
+  const userId = await requireUserId();
+
+  const content = input.content.trim();
+
+  if (!content) {
+    throw new ApiError('Meeting note content is empty', 400);
+  }
+
+  const { error } = await withTimeout(
+    supabase.from('meeting_notes').upsert(
+      {
+        monthly_book_id: input.monthlyBookId,
+        created_by: userId,
+        content,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'monthly_book_id' },
+    ),
+    'Save request timed out',
+  );
+
+  if (error) {
+    throw new ApiError(error.message || 'Failed to save meeting note', 500);
+  }
+}
+
+export async function grantMeetingNoteEditor(
+  input: GrantMeetingNoteEditorInput,
+): Promise<GrantMeetingNoteEditorRow> {
+  await requireUserId();
+
+  const email = input.email.trim();
+
+  if (!email) {
+    throw new ApiError('Email is empty', 400);
+  }
+
+  const { data, error } = await withTimeout(
+    supabase
+      .rpc('grant_meeting_note_editor', {
+        p_monthly_book_id: input.monthlyBookId,
+        p_email: email,
+      })
+      .single<GrantMeetingNoteEditorRow>(),
+    'Grant request timed out',
+  );
+
+  if (error) {
+    throw new ApiError(error.message || 'Failed to grant editor permission', 500);
+  }
+
+  return data;
+}
+
 export async function getPublicAnswers(questionId: string): Promise<PublicAnswer[]> {
   await requireUserId();
 
@@ -177,7 +315,60 @@ export async function getPublicAnswers(questionId: string): Promise<PublicAnswer
   }));
 }
 
-function mapMonthlyBook(row: MonthlyBookRow): CurrentMonthlyBook {
+export async function getPublicBookReflections(
+  monthlyBookId: string,
+): Promise<PublicBookReflection[]> {
+  await requireUserId();
+
+  const { data, error } = await withTimeout(
+    supabase.rpc('get_public_book_reflections', { p_monthly_book_id: monthlyBookId }),
+    'Public reflections request timed out',
+  );
+
+  if (error) {
+    throw new ApiError(error.message || 'Failed to load reflections', 500);
+  }
+
+  return ((data ?? []) as PublicAnswerRow[]).map((row) => ({
+    id: row.id,
+    nickname: row.nickname,
+    content: row.content,
+    createdAt: row.created_at,
+    createdAtLabel: formatAnswerDate(new Date(row.created_at)),
+  }));
+}
+
+async function canManageCurrentMeetingNote(monthlyBookId: string): Promise<boolean> {
+  const { data, error } = await withTimeout(
+    supabase.rpc('can_manage_meeting_note', { p_monthly_book_id: monthlyBookId }),
+    'Permission request timed out',
+  );
+
+  if (error) {
+    return false;
+  }
+
+  return data === true;
+}
+
+async function isCurrentUserAdmin(): Promise<boolean> {
+  const { data, error } = await withTimeout(
+    supabase.rpc('is_current_user_admin'),
+    'Permission request timed out',
+  );
+
+  if (error) {
+    return false;
+  }
+
+  return data === true;
+}
+
+function mapMonthlyBook(
+  row: MonthlyBookRow,
+  canManageMeetingNote: boolean,
+  canGrantMeetingNoteEditor: boolean,
+): CurrentMonthlyBook {
   const questions = (row.questions ?? [])
     .slice()
     .sort((a, b) => a.display_order - b.display_order)
@@ -195,6 +386,9 @@ function mapMonthlyBook(row: MonthlyBookRow): CurrentMonthlyBook {
     });
 
   const meetingDate = row.meeting_date ? new Date(row.meeting_date) : null;
+  const myReflection = row.book_reflections?.[0];
+  const meetingNote = row.meeting_notes?.[0];
+  const meetingNoteUpdatedAt = meetingNote?.updated_at ? new Date(meetingNote.updated_at) : null;
 
   return {
     id: row.id,
@@ -209,6 +403,13 @@ function mapMonthlyBook(row: MonthlyBookRow): CurrentMonthlyBook {
     meetingDateLabel: meetingDate ? formatMeetingDate(meetingDate) : null,
     totalQuestions: questions.length,
     answeredQuestions: questions.filter((question) => question.answered).length,
+    myReflection: myReflection?.content ?? null,
+    myReflectionVisibility: mapAnswerVisibility(myReflection?.visibility ?? null),
+    meetingNote: meetingNote?.content ?? null,
+    meetingNoteUpdatedAt: meetingNoteUpdatedAt ? meetingNoteUpdatedAt.toISOString() : null,
+    meetingNoteUpdatedAtLabel: meetingNoteUpdatedAt ? formatAnswerDate(meetingNoteUpdatedAt) : null,
+    canManageMeetingNote,
+    canGrantMeetingNoteEditor,
     questions,
   };
 }

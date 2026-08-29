@@ -119,6 +119,103 @@ export default function BookDetailScreen() {
                 <ThemedText style={styles.primaryButtonText}>질문 보러가기</ThemedText>
               </Pressable>
 
+              <View
+                style={[
+                  styles.reflectionPanel,
+                  {
+                    backgroundColor: theme.backgroundElement,
+                    borderColor: theme.backgroundSelected,
+                  },
+                ]}>
+                <View style={styles.reflectionHeader}>
+                  <View style={styles.reflectionTitleWrap}>
+                    <ThemedText style={styles.sectionTitle}>이번 달 책 감상</ThemedText>
+                    <ThemedText type="small" themeColor="textSecondary">
+                      질문과 별개로 책 전체에 대한 생각을 남겨보세요
+                    </ThemedText>
+                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => router.push('/my-book-reflection')}
+                    style={({ pressed }) => [
+                      styles.secondaryButton,
+                      { borderColor: theme.backgroundSelected },
+                      pressed && styles.pressed,
+                    ]}>
+                    <ThemedText type="smallBold" style={styles.secondaryButtonText}>
+                      {currentBook.myReflection ? '수정' : '작성'}
+                    </ThemedText>
+                  </Pressable>
+                </View>
+
+                {currentBook.myReflection ? (
+                  <View style={styles.reflectionPreview}>
+                    <ThemedText style={styles.reflectionText}>{currentBook.myReflection}</ThemedText>
+                    <ThemedText type="smallBold" style={styles.visibilityText}>
+                      {currentBook.myReflectionVisibility === 'private' ? '비공개' : '공개'}
+                    </ThemedText>
+                  </View>
+                ) : (
+                  <ThemedText type="small" themeColor="textSecondary">
+                    아직 전체 감상을 작성하지 않았어요.
+                  </ThemedText>
+                )}
+
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push('/all-book-reflections')}
+                  style={({ pressed }) => [
+                    styles.secondaryButton,
+                    styles.allReflectionsButton,
+                    { borderColor: theme.backgroundSelected },
+                    pressed && styles.pressed,
+                  ]}>
+                  <ThemedText type="smallBold" style={styles.secondaryButtonText}>
+                    모두의 감상 보기
+                  </ThemedText>
+                </Pressable>
+              </View>
+
+              <View
+                style={[
+                  styles.reflectionPanel,
+                  {
+                    backgroundColor: theme.backgroundElement,
+                    borderColor: theme.backgroundSelected,
+                  },
+                ]}>
+                <View style={styles.reflectionHeader}>
+                  <View style={styles.reflectionTitleWrap}>
+                    <ThemedText style={styles.sectionTitle}>이번 모임 정리</ThemedText>
+                    <ThemedText type="small" themeColor="textSecondary">
+                      모두가 함께 확인하는 모임 기록이에요
+                    </ThemedText>
+                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => router.push('/meeting-note')}
+                    style={({ pressed }) => [
+                      styles.secondaryButton,
+                      { borderColor: theme.backgroundSelected },
+                      pressed && styles.pressed,
+                    ]}>
+                    <ThemedText type="smallBold" style={styles.secondaryButtonText}>
+                      보기
+                    </ThemedText>
+                  </Pressable>
+                </View>
+
+                {currentBook.meetingNote ? (
+                  <ThemedText style={styles.reflectionText} numberOfLines={4}>
+                    {currentBook.meetingNote}
+                  </ThemedText>
+                ) : (
+                  <ThemedText type="small" themeColor="textSecondary">
+                    아직 정리된 모임 내용이 없어요.
+                  </ThemedText>
+                )}
+              </View>
+
               <View style={styles.sectionHeader}>
                 <ThemedText style={styles.sectionTitle}>질문 미리보기</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
@@ -264,6 +361,47 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 22,
     fontWeight: 800,
+  },
+  reflectionPanel: {
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: Spacing.three,
+    gap: Spacing.three,
+  },
+  reflectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: Spacing.three,
+  },
+  reflectionTitleWrap: {
+    flex: 1,
+    gap: Spacing.one,
+  },
+  secondaryButton: {
+    minHeight: 38,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.three,
+  },
+  secondaryButtonText: {
+    color: Accent.brand,
+  },
+  allReflectionsButton: {
+    alignSelf: 'stretch',
+  },
+  reflectionPreview: {
+    gap: Spacing.two,
+  },
+  reflectionText: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: 500,
+  },
+  visibilityText: {
+    color: Accent.brand,
   },
   sectionHeader: {
     gap: Spacing.one,

@@ -56,7 +56,7 @@ export class SupabaseAuthService {
       create: {
         id: user.id,
         email: user.email,
-        nickname: this.getDefaultNickname(user.email),
+        nickname: this.getNickname(user),
         role: UserRole.MEMBER,
       },
     });
@@ -69,7 +69,13 @@ export class SupabaseAuthService {
     };
   }
 
-  private getDefaultNickname(email: string): string {
-    return email.split('@')[0] || 'member';
+  private getNickname(user: { email?: string; user_metadata?: Record<string, unknown> }): string {
+    const nickname = user.user_metadata?.nickname;
+
+    if (typeof nickname === 'string' && nickname.trim()) {
+      return nickname.trim();
+    }
+
+    return user.email?.split('@')[0] || 'member';
   }
 }

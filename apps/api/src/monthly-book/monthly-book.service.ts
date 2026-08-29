@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { AnswerVisibility, MonthlyBookStatus } from '@prisma/client';
+import { AnswerVisibility, MonthlyBookStatus, UserRole } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import type { CurrentMonthlyBookResponse } from './monthly-book.types';
 
@@ -14,6 +14,15 @@ export class MonthlyBookService {
       where: { status: MonthlyBookStatus.ACTIVE },
       orderBy: [{ year: 'desc' }, { month: 'desc' }, { createdAt: 'desc' }],
       include: {
+        meetingNote: true,
+        meetingNoteEditors: {
+          where: { userId },
+          take: 1,
+        },
+        reflections: {
+          where: { userId },
+          take: 1,
+        },
         questions: {
           orderBy: { displayOrder: 'asc' },
           include: {
@@ -44,6 +53,15 @@ export class MonthlyBookService {
         ),
       };
     });
+    const myReflection = monthlyBook.reflections[0];
+    const meetingNoteUpdatedAt = monthlyBook.meetingNote?.updatedAt ?? null;
+    const currentUser = await this.prisma.profile.findUnique({
+      where: { id: userId },
+      select: { role: true },
+    });
+    const canGrantMeetingNoteEditor = currentUser?.role === UserRole.ADMIN;
+    const canManageMeetingNote =
+      canGrantMeetingNoteEditor || monthlyBook.meetingNoteEditors.length > 0;
 
     return {
       id: monthlyBook.id,
@@ -61,6 +79,17 @@ export class MonthlyBookService {
       totalQuestions: questions.length,
       answeredQuestions: questions.filter((question) => question.answered)
         .length,
+      myReflection: myReflection?.content ?? null,
+      myReflectionVisibility: this.mapAnswerVisibility(
+        myReflection?.visibility ?? null,
+      ),
+      meetingNote: monthlyBook.meetingNote?.content ?? null,
+      meetingNoteUpdatedAt: meetingNoteUpdatedAt?.toISOString() ?? null,
+      meetingNoteUpdatedAtLabel: meetingNoteUpdatedAt
+        ? this.formatMeetingDate(meetingNoteUpdatedAt)
+        : null,
+      canManageMeetingNote,
+      canGrantMeetingNoteEditor,
       questions,
     };
   }

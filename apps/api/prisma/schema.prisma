@@ -36,9 +36,13 @@ model Profile {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
-  monthlyBooks MonthlyBook[] @relation("MonthlyBookCreator")
-  questions    Question[]    @relation("QuestionCreator")
-  answers      Answer[]
+  monthlyBooks                        MonthlyBook[]       @relation("MonthlyBookCreator")
+  questions                           Question[]          @relation("QuestionCreator")
+  answers                             Answer[]
+  bookReflections                     BookReflection[]
+  meetingNotes                        MeetingNote[]       @relation("MeetingNoteCreator")
+  grantedMeetingNoteEditorPermissions MeetingNoteEditor[] @relation("MeetingNoteEditorGranter")
+  meetingNoteEditorPermissions        MeetingNoteEditor[] @relation("MeetingNoteEditorUser")
 
   @@map("profiles")
 }
@@ -57,8 +61,11 @@ model MonthlyBook {
   createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz
   updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz
 
-  creator   Profile    @relation("MonthlyBookCreator", fields: [createdBy], references: [id])
-  questions Question[]
+  creator            Profile             @relation("MonthlyBookCreator", fields: [createdBy], references: [id])
+  questions          Question[]
+  reflections        BookReflection[]
+  meetingNote        MeetingNote?
+  meetingNoteEditors MeetingNoteEditor[]
 
   @@index([status])
   @@index([year, month])
@@ -100,4 +107,57 @@ model Answer {
   @@index([userId])
   @@index([questionId, visibility])
   @@map("answers")
+}
+
+model BookReflection {
+  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  monthlyBookId String           @map("monthly_book_id") @db.Uuid
+  userId        String           @map("user_id") @db.Uuid
+  content       String
+  visibility    AnswerVisibility @default(PRIVATE)
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  monthlyBook MonthlyBook @relation(fields: [monthlyBookId], references: [id], onDelete: Cascade)
+  user        Profile     @relation(fields: [userId], references: [id])
+
+  @@unique([monthlyBookId, userId])
+  @@index([monthlyBookId])
+  @@index([userId])
+  @@index([monthlyBookId, visibility])
+  @@map("book_reflections")
+}
+
+model MeetingNote {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  monthlyBookId String   @unique @map("monthly_book_id") @db.Uuid
+  content       String
+  createdBy     String   @map("created_by") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  monthlyBook MonthlyBook @relation(fields: [monthlyBookId], references: [id], onDelete: Cascade)
+  creator     Profile     @relation("MeetingNoteCreator", fields: [createdBy], references: [id])
+
+  @@index([monthlyBookId])
+  @@index([createdBy])
+  @@map("meeting_notes")
+}
+
+model MeetingNoteEditor {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  monthlyBookId String   @map("monthly_book_id") @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  grantedBy     String   @map("granted_by") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  monthlyBook MonthlyBook @relation(fields: [monthlyBookId], references: [id], onDelete: Cascade)
+  user        Profile     @relation("MeetingNoteEditorUser", fields: [userId], references: [id], onDelete: Cascade)
+  granter     Profile     @relation("MeetingNoteEditorGranter", fields: [grantedBy], references: [id])
+
+  @@unique([monthlyBookId, userId])
+  @@index([monthlyBookId])
+  @@index([userId])
+  @@index([grantedBy])
+  @@map("meeting_note_editors")
 }

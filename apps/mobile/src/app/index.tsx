@@ -31,14 +31,19 @@ type AuthMode = 'login' | 'signup';
 export default function LoginScreen() {
   const theme = useTheme();
   const [email, setEmail] = useState('');
+  const [nickname, setNickname] = useState('');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>('login');
 
-  const canSubmit = email.trim().length > 0 && password.length > 0 && !isSubmitting;
   const isSignup = authMode === 'signup';
+  const canSubmit =
+    email.trim().length > 0 &&
+    password.length > 0 &&
+    (!isSignup || nickname.trim().length > 0) &&
+    !isSubmitting;
 
   useEffect(() => {
     let isMounted = true;
@@ -67,6 +72,12 @@ export default function LoginScreen() {
       return;
     }
 
+    if (isSignup && nickname.trim().length < 2) {
+      setSuccessMessage('');
+      setErrorMessage('닉네임은 2자 이상으로 입력해 주세요.');
+      return;
+    }
+
     setErrorMessage('');
     setSuccessMessage('');
     setIsSubmitting(true);
@@ -76,6 +87,11 @@ export default function LoginScreen() {
         const { data, error } = await supabase.auth.signUp({
           email: trimmedEmail,
           password,
+          options: {
+            data: {
+              nickname: nickname.trim(),
+            },
+          },
         });
 
         if (error) {
@@ -91,6 +107,7 @@ export default function LoginScreen() {
         setSuccessMessage('가입 확인 메일을 보냈습니다. 이메일 인증 후 로그인해 주세요.');
         setAuthMode('login');
         setPassword('');
+        setNickname('');
         return;
       }
 
@@ -210,6 +227,32 @@ export default function LoginScreen() {
                   value={email}
                 />
               </View>
+
+              {isSignup ? (
+                <View style={styles.fieldGroup}>
+                  <ThemedText type="smallBold" style={styles.label}>
+                    닉네임
+                  </ThemedText>
+                  <TextInput
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    maxLength={24}
+                    onChangeText={setNickname}
+                    placeholder="다른 멤버에게 보일 이름"
+                    placeholderTextColor={theme.textSecondary}
+                    style={[
+                      styles.input,
+                      {
+                        backgroundColor: theme.backgroundElement,
+                        borderColor: theme.backgroundSelected,
+                        color: theme.text,
+                      },
+                    ]}
+                    textContentType="nickname"
+                    value={nickname}
+                  />
+                </View>
+              ) : null}
 
               <View style={styles.fieldGroup}>
                 <ThemedText type="smallBold" style={styles.label}>

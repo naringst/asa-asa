@@ -188,6 +188,54 @@ export default function HomeScreen() {
                 </View>
               </View>
 
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push('/my-book-reflection')}
+                style={({ pressed }) => [
+                  styles.reflectionAction,
+                  {
+                    backgroundColor: theme.backgroundElement,
+                    borderColor: theme.backgroundSelected,
+                  },
+                  pressed && styles.pressed,
+                ]}>
+                <View style={styles.reflectionActionBody}>
+                  <ThemedText style={styles.reflectionActionTitle}>이번 달 책 감상</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {currentBook.myReflection
+                      ? '작성한 감상을 수정할 수 있어요.'
+                      : '책 전체에 대한 내 생각을 남겨보세요.'}
+                  </ThemedText>
+                </View>
+                <ThemedText type="smallBold" style={styles.sectionAction}>
+                  {currentBook.myReflection ? '수정' : '작성'}
+                </ThemedText>
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push('/meeting-note')}
+                style={({ pressed }) => [
+                  styles.reflectionAction,
+                  {
+                    backgroundColor: theme.backgroundElement,
+                    borderColor: theme.backgroundSelected,
+                  },
+                  pressed && styles.pressed,
+                ]}>
+                <View style={styles.reflectionActionBody}>
+                  <ThemedText style={styles.reflectionActionTitle}>이번 모임 정리</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {currentBook.meetingNote
+                      ? '모임에서 나눈 내용을 확인하세요.'
+                      : '어드민이 정리하면 모든 멤버가 볼 수 있어요.'}
+                  </ThemedText>
+                </View>
+                <ThemedText type="smallBold" style={styles.sectionAction}>
+                  보기
+                </ThemedText>
+              </Pressable>
+
               <View style={styles.sectionHeader}>
                 <View>
                   <ThemedText style={styles.sectionTitle}>질문</ThemedText>
@@ -421,6 +469,26 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: 4,
     backgroundColor: Accent.brand,
+  },
+  reflectionAction: {
+    minHeight: 88,
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.three,
+    padding: Spacing.three,
+  },
+  reflectionActionBody: {
+    flex: 1,
+    gap: Spacing.one,
+  },
+  reflectionActionTitle: {
+    fontSize: 18,
+    lineHeight: 25,
+    fontWeight: 800,
+    letterSpacing: 0,
   },
   sectionHeader: {
     flexDirection: 'row',
