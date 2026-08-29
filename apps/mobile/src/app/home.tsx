@@ -12,17 +12,9 @@ import { supabase } from '@/lib/supabase';
 import { router } from 'expo-router';
 
 const Accent = {
-  ink: '#15181C',
   brand: '#172554',
-  green: '#172554',
   greenDark: '#172554',
   mint: '#E8EEF8',
-  paper: '#F7F1E8',
-  paperLine: '#E3D9CA',
-  orange: '#172554',
-  orangeSoft: '#EEF2FF',
-  border: '#D9DBDF',
-  white: '#FFFFFF',
 } as const;
 
 export default function HomeScreen() {
@@ -33,9 +25,6 @@ export default function HomeScreen() {
     retry: false,
   });
   const currentBook = currentBookQuery.data;
-  const progress = currentBook
-    ? currentBook.answeredQuestions / Math.max(currentBook.totalQuestions, 1)
-    : 0;
 
   useEffect(() => {
     if (currentBookQuery.error instanceof ApiError && currentBookQuery.error.status === 401) {
@@ -56,16 +45,9 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}>
         <View style={styles.container}>
           <View style={styles.topBar}>
-            <View>
-              <ThemedText type="smallBold" style={styles.brand}>
-                asa-asa
-              </ThemedText>
-              {currentBook ? (
-                <ThemedText type="small" themeColor="textSecondary">
-                  {currentBook.monthLabel}
-                </ThemedText>
-              ) : null}
-            </View>
+            <ThemedText type="smallBold" style={styles.brand}>
+              asa-asa
+            </ThemedText>
 
             <Pressable
               accessibilityRole="button"
@@ -111,181 +93,36 @@ export default function HomeScreen() {
 
           {currentBook ? (
             <>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push('/book-detail')}
-                style={({ pressed }) => [
-                  styles.hero,
-                  {
-                    backgroundColor: theme.backgroundElement,
-                    borderColor: theme.backgroundSelected,
-                  },
-                  pressed && styles.pressed,
-                ]}>
-                <View style={styles.coverWrap}>
-                  <BookCover title={currentBook.title} width={148} />
-                </View>
-
-                <View style={styles.bookInfo}>
-                  <View style={styles.statusPill}>
-                    <View style={styles.statusDot} />
-                    <ThemedText style={styles.statusText}>진행 중</ThemedText>
-                  </View>
-
-                  <ThemedText style={styles.title}>{currentBook.title}</ThemedText>
-                  <ThemedText style={styles.author} themeColor="textSecondary">
-                    {currentBook.author}
-                  </ThemedText>
-                  <ThemedText style={styles.description} themeColor="textSecondary">
-                    {currentBook.description ?? '이번 달 책 소개가 아직 등록되지 않았습니다.'}
-                  </ThemedText>
-                </View>
-              </Pressable>
-
-              <View style={styles.summaryGrid}>
-                <View
-                  style={[
-                    styles.summaryItem,
-                    {
-                      backgroundColor: theme.backgroundElement,
-                      borderColor: theme.backgroundSelected,
-                    },
-                  ]}>
-                  <ThemedText style={styles.summaryValue}>
-                    {currentBook.meetingDateLabel ?? '미정'}
-                  </ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    다음 모임
-                  </ThemedText>
-                </View>
-
-                <View
-                  style={[
-                    styles.summaryItem,
-                    {
-                      backgroundColor: theme.backgroundElement,
-                      borderColor: theme.backgroundSelected,
-                    },
-                  ]}>
-                  <ThemedText style={styles.summaryValue}>
-                    {currentBook.answeredQuestions}/{currentBook.totalQuestions}
-                  </ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    내 답변
-                  </ThemedText>
-                </View>
-              </View>
-
-              <View style={[styles.progressPanel, { backgroundColor: theme.backgroundElement }]}>
-                <View style={styles.progressHeader}>
-                  <ThemedText type="smallBold">답변 진행률</ThemedText>
-                  <ThemedText type="smallBold" style={styles.progressPercent}>
-                    {Math.round(progress * 100)}%
-                  </ThemedText>
-                </View>
-                <View style={styles.progressTrack}>
-                  <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
-                </View>
-              </View>
-
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push('/my-book-reflection')}
-                style={({ pressed }) => [
-                  styles.reflectionAction,
-                  {
-                    backgroundColor: theme.backgroundElement,
-                    borderColor: theme.backgroundSelected,
-                  },
-                  pressed && styles.pressed,
-                ]}>
-                <View style={styles.reflectionActionBody}>
-                  <ThemedText style={styles.reflectionActionTitle}>이번 달 책 감상</ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {currentBook.myReflection
-                      ? '작성한 감상을 수정할 수 있어요.'
-                      : '책 전체에 대한 내 생각을 남겨보세요.'}
-                  </ThemedText>
-                </View>
-                <ThemedText type="smallBold" style={styles.sectionAction}>
-                  {currentBook.myReflection ? '수정' : '작성'}
-                </ThemedText>
-              </Pressable>
-
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push('/meeting-note')}
-                style={({ pressed }) => [
-                  styles.reflectionAction,
-                  {
-                    backgroundColor: theme.backgroundElement,
-                    borderColor: theme.backgroundSelected,
-                  },
-                  pressed && styles.pressed,
-                ]}>
-                <View style={styles.reflectionActionBody}>
-                  <ThemedText style={styles.reflectionActionTitle}>이번 모임 정리</ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {currentBook.meetingNote
-                      ? '모임에서 나눈 내용을 확인하세요.'
-                      : '어드민이 정리하면 모든 멤버가 볼 수 있어요.'}
-                  </ThemedText>
-                </View>
-                <ThemedText type="smallBold" style={styles.sectionAction}>
-                  보기
-                </ThemedText>
-              </Pressable>
-
               <View style={styles.sectionHeader}>
-                <View>
-                  <ThemedText style={styles.sectionTitle}>질문</ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    이번 달 질문 {currentBook.totalQuestions}개
-                  </ThemedText>
-                </View>
+                <ThemedText style={styles.sectionTitle}>이번 달 책</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  책을 누르면 질문, 감상, 모임 정리를 볼 수 있어요.
+                </ThemedText>
+              </View>
+
+              <View style={styles.bookList}>
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => router.push('/questions')}
-                  style={({ pressed }) => pressed && styles.pressed}>
-                  <ThemedText type="smallBold" style={styles.sectionAction}>
-                    모두 보기
-                  </ThemedText>
+                  onPress={() => router.push('/book-detail')}
+                  style={({ pressed }) => [
+                    styles.bookItem,
+                    {
+                      backgroundColor: theme.backgroundElement,
+                      borderColor: theme.backgroundSelected,
+                    },
+                    pressed && styles.pressed,
+                  ]}>
+                  <BookCover title={currentBook.title} width={96} />
+                  <View style={styles.bookItemBody}>
+                    <ThemedText type="smallBold" style={styles.monthLabel}>
+                      {currentBook.monthLabel}
+                    </ThemedText>
+                    <ThemedText style={styles.bookTitle}>{currentBook.title}</ThemedText>
+                    <ThemedText type="small" themeColor="textSecondary">
+                      {currentBook.author}
+                    </ThemedText>
+                  </View>
                 </Pressable>
-              </View>
-
-              <View
-                style={[
-                  styles.questionList,
-                  { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-                ]}>
-                {currentBook.questions.slice(0, 3).map((question) => (
-                  <Pressable
-                    accessibilityRole="button"
-                    key={question.id}
-                    onPress={() =>
-                      router.push({
-                        pathname: '/question-detail',
-                        params: { questionId: question.id },
-                      })
-                    }
-                    style={({ pressed }) => [
-                      styles.questionItem,
-                      { borderColor: theme.backgroundSelected },
-                      pressed && styles.pressed,
-                    ]}>
-                    <View style={styles.questionNumber}>
-                      <ThemedText style={styles.questionNumberText}>{question.order}</ThemedText>
-                    </View>
-                    <View style={styles.questionBody}>
-                      <ThemedText style={styles.questionText}>{question.content}</ThemedText>
-                      <ThemedText
-                        type="smallBold"
-                        style={question.answered ? styles.answeredText : styles.pendingText}>
-                        {question.answered ? '답변 완료' : '답변 필요'}
-                      </ThemedText>
-                    </View>
-                  </Pressable>
-                ))}
               </View>
             </>
           ) : null}
@@ -376,125 +213,8 @@ const styles = StyleSheet.create({
   retryText: {
     color: Accent.greenDark,
   },
-  hero: {
-    gap: Spacing.four,
-    borderRadius: 8,
-    borderWidth: StyleSheet.hairlineWidth,
-    padding: Spacing.three,
-  },
-  coverWrap: {
-    height: 246,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  bookInfo: {
-    gap: Spacing.two,
-  },
-  statusPill: {
-    alignSelf: 'flex-start',
-    minHeight: 28,
-    borderRadius: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    backgroundColor: Accent.mint,
-  },
-  statusDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: Accent.brand,
-  },
-  statusText: {
-    color: Accent.brand,
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: 800,
-  },
-  title: {
-    fontSize: 31,
-    lineHeight: 38,
-    fontWeight: 800,
-    letterSpacing: 0,
-  },
-  author: {
-    fontSize: 17,
-    lineHeight: 24,
-  },
-  description: {
-    fontSize: 16,
-    lineHeight: 24,
-  },
-  summaryGrid: {
-    flexDirection: 'row',
-    gap: Spacing.three,
-  },
-  summaryItem: {
-    flex: 1,
-    minHeight: 96,
-    borderRadius: 8,
-    borderWidth: StyleSheet.hairlineWidth,
-    padding: Spacing.three,
-    justifyContent: 'space-between',
-  },
-  summaryValue: {
-    fontSize: 18,
-    lineHeight: 25,
-    fontWeight: 800,
-    letterSpacing: 0,
-  },
-  progressPanel: {
-    borderRadius: 8,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Accent.border,
-    padding: Spacing.three,
-    gap: Spacing.three,
-  },
-  progressHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  progressPercent: {
-    color: Accent.greenDark,
-  },
-  progressTrack: {
-    height: 8,
-    borderRadius: 4,
-    overflow: 'hidden',
-    backgroundColor: Accent.white,
-  },
-  progressFill: {
-    height: '100%',
-    borderRadius: 4,
-    backgroundColor: Accent.brand,
-  },
-  reflectionAction: {
-    minHeight: 88,
-    borderRadius: 8,
-    borderWidth: StyleSheet.hairlineWidth,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.three,
-    padding: Spacing.three,
-  },
-  reflectionActionBody: {
-    flex: 1,
-    gap: Spacing.one,
-  },
-  reflectionActionTitle: {
-    fontSize: 18,
-    lineHeight: 25,
-    fontWeight: 800,
-    letterSpacing: 0,
-  },
   sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.three,
+    gap: Spacing.one,
   },
   sectionTitle: {
     fontSize: 24,
@@ -502,50 +222,29 @@ const styles = StyleSheet.create({
     fontWeight: 800,
     letterSpacing: 0,
   },
-  sectionAction: {
-    color: Accent.brand,
+  bookList: {
+    gap: Spacing.three,
   },
-  questionList: {
+  bookItem: {
     borderRadius: 8,
     borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
-  },
-  questionItem: {
-    minHeight: 88,
-    borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
     padding: Spacing.three,
   },
-  questionNumber: {
-    width: 34,
-    height: 34,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Accent.orangeSoft,
-  },
-  questionNumberText: {
-    color: Accent.orange,
-    fontSize: 15,
-    lineHeight: 20,
-    fontWeight: 800,
-  },
-  questionBody: {
+  bookItemBody: {
     flex: 1,
     gap: Spacing.one,
   },
-  questionText: {
-    fontSize: 16,
-    lineHeight: 23,
-    fontWeight: 700,
+  monthLabel: {
+    color: Accent.brand,
   },
-  answeredText: {
-    color: Accent.greenDark,
-  },
-  pendingText: {
-    color: Accent.orange,
+  bookTitle: {
+    fontSize: 20,
+    lineHeight: 27,
+    fontWeight: 800,
+    letterSpacing: 0,
   },
   pressed: {
     opacity: 0.72,
