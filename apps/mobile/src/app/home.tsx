@@ -94,7 +94,7 @@ export default function HomeScreen() {
           {currentBook ? (
             <>
               <View style={styles.sectionHeader}>
-                <ThemedText style={styles.sectionTitle}>이번 달 책</ThemedText>
+                <ThemedText style={styles.sectionTitle}>전체 책 목록</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
                   책을 누르면 질문, 감상, 모임 정리를 볼 수 있어요.
                 </ThemedText>
