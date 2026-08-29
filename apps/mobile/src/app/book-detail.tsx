@@ -176,46 +176,6 @@ export default function BookDetailScreen() {
                 </Pressable>
               </View>
 
-              <View
-                style={[
-                  styles.reflectionPanel,
-                  {
-                    backgroundColor: theme.backgroundElement,
-                    borderColor: theme.backgroundSelected,
-                  },
-                ]}>
-                <View style={styles.reflectionHeader}>
-                  <View style={styles.reflectionTitleWrap}>
-                    <ThemedText style={styles.sectionTitle}>이번 모임 정리</ThemedText>
-                    <ThemedText type="small" themeColor="textSecondary">
-                      모두가 함께 확인하는 모임 기록이에요
-                    </ThemedText>
-                  </View>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => router.push('/meeting-note')}
-                    style={({ pressed }) => [
-                      styles.secondaryButton,
-                      { borderColor: theme.backgroundSelected },
-                      pressed && styles.pressed,
-                    ]}>
-                    <ThemedText type="smallBold" style={styles.secondaryButtonText}>
-                      보기
-                    </ThemedText>
-                  </Pressable>
-                </View>
-
-                {currentBook.meetingNote ? (
-                  <ThemedText style={styles.reflectionText} numberOfLines={4}>
-                    {currentBook.meetingNote}
-                  </ThemedText>
-                ) : (
-                  <ThemedText type="small" themeColor="textSecondary">
-                    아직 정리된 모임 내용이 없어요.
-                  </ThemedText>
-                )}
-              </View>
-
               <View style={styles.sectionHeader}>
                 <ThemedText style={styles.sectionTitle}>질문 미리보기</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
@@ -260,6 +220,48 @@ export default function BookDetailScreen() {
                   </Pressable>
                 ))}
               </View>
+
+              {currentBook.meetingNote || currentBook.canManageMeetingNote ? (
+                <View
+                  style={[
+                    styles.reflectionPanel,
+                    {
+                      backgroundColor: theme.backgroundElement,
+                      borderColor: theme.backgroundSelected,
+                    },
+                  ]}>
+                  <View style={styles.reflectionHeader}>
+                    <View style={styles.reflectionTitleWrap}>
+                      <ThemedText style={styles.sectionTitle}>이번 모임 정리</ThemedText>
+                      <ThemedText type="small" themeColor="textSecondary">
+                        모두가 함께 확인하는 모임 기록이에요
+                      </ThemedText>
+                    </View>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => router.push('/meeting-note')}
+                      style={({ pressed }) => [
+                        styles.secondaryButton,
+                        { borderColor: theme.backgroundSelected },
+                        pressed && styles.pressed,
+                      ]}>
+                      <ThemedText type="smallBold" style={styles.secondaryButtonText}>
+                        보기
+                      </ThemedText>
+                    </Pressable>
+                  </View>
+
+                  {currentBook.meetingNote ? (
+                    <ThemedText style={styles.reflectionText} numberOfLines={4}>
+                      {currentBook.meetingNote}
+                    </ThemedText>
+                  ) : (
+                    <ThemedText type="small" themeColor="textSecondary">
+                      아직 정리된 모임 내용이 없어요.
+                    </ThemedText>
+                  )}
+                </View>
+              ) : null}
             </>
           ) : null}
         </View>
