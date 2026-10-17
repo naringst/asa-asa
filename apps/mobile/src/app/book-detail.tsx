@@ -64,7 +64,7 @@ export default function BookDetailScreen() {
                   },
                 ]}>
                 <View style={styles.coverWrap}>
-                  <BookCover title={currentBook.title} width={168} />
+                  <BookCover title={currentBook.title} imageUrl={currentBook.coverImageUrl} width={168} />
                 </View>
 
                 <View style={styles.bookInfo}>

@@ -7,7 +7,8 @@ import { BookCover } from '@/components/book-cover';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { ApiError, getCurrentMonthlyBook } from '@/lib/api';
+import { setSelectedMonthlyBookId } from '@/hooks/use-current-book';
+import { ApiError, listMonthlyBooks, type MonthlyBookSummary } from '@/lib/api';
 import { supabase } from '@/lib/supabase';
 import { router } from 'expo-router';
 
@@ -19,18 +20,23 @@ const Accent = {
 
 export default function HomeScreen() {
   const theme = useTheme();
-  const currentBookQuery = useQuery({
-    queryKey: ['monthly-book', 'current'],
-    queryFn: getCurrentMonthlyBook,
+  const bookListQuery = useQuery({
+    queryKey: ['monthly-books'],
+    queryFn: listMonthlyBooks,
     retry: false,
   });
-  const currentBook = currentBookQuery.data;
+  const books = bookListQuery.data;
 
   useEffect(() => {
-    if (currentBookQuery.error instanceof ApiError && currentBookQuery.error.status === 401) {
+    if (bookListQuery.error instanceof ApiError && bookListQuery.error.status === 401) {
       router.replace('/');
     }
-  }, [currentBookQuery.error]);
+  }, [bookListQuery.error]);
+
+  function handleOpenBook(book: MonthlyBookSummary) {
+    setSelectedMonthlyBookId(book.isActive ? null : book.id);
+    router.push('/book-detail');
+  }
 
   async function handleLogout() {
     await supabase.auth.signOut();
@@ -63,7 +69,7 @@ export default function HomeScreen() {
             </Pressable>
           </View>
 
-          {currentBookQuery.isLoading ? (
+          {bookListQuery.isLoading ? (
             <View style={[styles.statePanel, { backgroundColor: theme.backgroundElement }]}>
               <ThemedText style={styles.stateTitle}>책 정보를 불러오는 중입니다</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
@@ -72,17 +78,17 @@ export default function HomeScreen() {
             </View>
           ) : null}
 
-          {currentBookQuery.error && !currentBookQuery.isLoading ? (
+          {bookListQuery.error && !bookListQuery.isLoading ? (
             <View style={[styles.statePanel, { backgroundColor: theme.backgroundElement }]}>
               <ThemedText style={styles.stateTitle}>
-                {getHomeErrorTitle(currentBookQuery.error)}
+                {getHomeErrorTitle(bookListQuery.error)}
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
-                {getHomeErrorDescription(currentBookQuery.error)}
+                {getHomeErrorDescription(bookListQuery.error)}
               </ThemedText>
               <Pressable
                 accessibilityRole="button"
-                onPress={() => currentBookQuery.refetch()}
+                onPress={() => bookListQuery.refetch()}
                 style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}>
                 <ThemedText type="smallBold" style={styles.retryText}>
                   다시 시도
@@ -91,7 +97,7 @@ export default function HomeScreen() {
             </View>
           ) : null}
 
-          {currentBook ? (
+          {books && books.length > 0 ? (
             <>
               <View style={styles.sectionHeader}>
                 <ThemedText style={styles.sectionTitle}>전체 책 목록</ThemedText>
@@ -101,30 +107,43 @@ export default function HomeScreen() {
               </View>
 
               <View style={styles.bookList}>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => router.push('/book-detail')}
-                  style={({ pressed }) => [
-                    styles.bookItem,
-                    {
-                      backgroundColor: theme.backgroundElement,
-                      borderColor: theme.backgroundSelected,
-                    },
-                    pressed && styles.pressed,
-                  ]}>
-                  <BookCover title={currentBook.title} width={96} />
-                  <View style={styles.bookItemBody}>
-                    <ThemedText type="smallBold" style={styles.monthLabel}>
-                      {currentBook.monthLabel}
-                    </ThemedText>
-                    <ThemedText style={styles.bookTitle}>{currentBook.title}</ThemedText>
-                    <ThemedText type="small" themeColor="textSecondary">
-                      {currentBook.author}
-                    </ThemedText>
-                  </View>
-                </Pressable>
+                {books.map((book) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    key={book.id}
+                    onPress={() => handleOpenBook(book)}
+                    style={({ pressed }) => [
+                      styles.bookItem,
+                      {
+                        backgroundColor: theme.backgroundElement,
+                        borderColor: theme.backgroundSelected,
+                      },
+                      pressed && styles.pressed,
+                    ]}>
+                    <BookCover title={book.title} imageUrl={book.coverImageUrl} width={96} />
+                    <View style={styles.bookItemBody}>
+                      <ThemedText type="smallBold" style={styles.monthLabel}>
+                        {book.monthLabel}
+                        {book.isActive ? ' · 진행 중' : ''}
+                      </ThemedText>
+                      <ThemedText style={styles.bookTitle}>{book.title}</ThemedText>
+                      <ThemedText type="small" themeColor="textSecondary">
+                        {book.author}
+                      </ThemedText>
+                    </View>
+                  </Pressable>
+                ))}
               </View>
             </>
+          ) : null}
+
+          {books && books.length === 0 ? (
+            <View style={[styles.statePanel, { backgroundColor: theme.backgroundElement }]}>
+              <ThemedText style={styles.stateTitle}>등록된 책이 없습니다</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                관리자가 이번 달 책을 등록하면 이곳에 표시됩니다.
+              </ThemedText>
+            </View>
           ) : null}
         </View>
       </ScrollView>

@@ -34,6 +34,17 @@ export type CurrentMonthlyBook = {
   questions: CurrentMonthlyBookQuestion[];
 };
 
+export type MonthlyBookSummary = {
+  id: string;
+  title: string;
+  author: string;
+  coverImageUrl: string | null;
+  year: number;
+  month: number;
+  monthLabel: string;
+  isActive: boolean;
+};
+
 export type PublicAnswer = {
   id: string;
   nickname: string;
@@ -142,12 +153,12 @@ async function requireUserId(): Promise<string> {
   return session.user.id;
 }
 
-export async function getCurrentMonthlyBook(): Promise<CurrentMonthlyBook> {
+export async function getMonthlyBook(bookId?: string): Promise<CurrentMonthlyBook> {
   const userId = await requireUserId();
 
   // Scope nested user-owned embeds so each question/book comes back with at most
   // one answer/reflection from the caller.
-  const query = supabase
+  let query = supabase
     .from('monthly_books')
     .select(
       `id, title, author, cover_image_url, description, year, month, meeting_date,
@@ -155,9 +166,12 @@ export async function getCurrentMonthlyBook(): Promise<CurrentMonthlyBook> {
        meeting_notes ( content, updated_at ),
        questions ( id, content, display_order, answers ( content, visibility ) )`,
     )
-    .eq('status', 'active')
     .eq('book_reflections.user_id', userId)
-    .eq('questions.answers.user_id', userId)
+    .eq('questions.answers.user_id', userId);
+
+  query = bookId ? query.eq('id', bookId) : query.eq('status', 'active');
+
+  const request = query
     .order('year', { ascending: false })
     .order('month', { ascending: false })
     .order('created_at', { ascending: false })
@@ -165,7 +179,7 @@ export async function getCurrentMonthlyBook(): Promise<CurrentMonthlyBook> {
     .limit(1)
     .maybeSingle<MonthlyBookRow>();
 
-  const { data, error } = await withTimeout(query, 'Book request timed out');
+  const { data, error } = await withTimeout(request, 'Book request timed out');
 
   if (error) {
     throw new ApiError(error.message || 'Failed to load monthly book', 500);
@@ -179,6 +193,35 @@ export async function getCurrentMonthlyBook(): Promise<CurrentMonthlyBook> {
   const canGrantMeetingNoteEditor = await isCurrentUserAdmin();
 
   return mapMonthlyBook(data, canManageMeetingNote, canGrantMeetingNoteEditor);
+}
+
+export async function listMonthlyBooks(): Promise<MonthlyBookSummary[]> {
+  await requireUserId();
+
+  const { data, error } = await withTimeout(
+    supabase
+      .from('monthly_books')
+      .select('id, title, author, cover_image_url, year, month, status')
+      .order('year', { ascending: false })
+      .order('month', { ascending: false })
+      .order('created_at', { ascending: false }),
+    'Book list request timed out',
+  );
+
+  if (error) {
+    throw new ApiError(error.message || 'Failed to load book list', 500);
+  }
+
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    title: row.title,
+    author: row.author,
+    coverImageUrl: row.cover_image_url,
+    year: row.year,
+    month: row.month,
+    monthLabel: `${row.year}년 ${row.month}월의 책`,
+    isActive: row.status === 'active',
+  }));
 }
 
 export async function saveAnswer(input: SaveAnswerInput): Promise<void> {

@@ -1,17 +1,28 @@
 import { useQuery } from '@tanstack/react-query';
 
 import {
-  getCurrentMonthlyBook,
+  getMonthlyBook,
   type CurrentMonthlyBook,
   type CurrentMonthlyBookQuestion,
 } from '@/lib/api';
 
-export const currentMonthlyBookQueryKey = ['monthly-book', 'current'] as const;
+// Prefix key: invalidating this clears both the active book and any book
+// opened by id from the home list.
+export const currentMonthlyBookQueryKey = ['monthly-book'] as const;
+
+// The book stack (detail → questions → answers → notes) all renders whichever
+// book was tapped on home. Screens below book-detail have no route param for
+// it, so the selection lives here instead of in the URL.
+let selectedBookId: string | null = null;
+
+export function setSelectedMonthlyBookId(bookId: string | null) {
+  selectedBookId = bookId;
+}
 
 export function useCurrentMonthlyBook() {
   return useQuery({
-    queryKey: currentMonthlyBookQueryKey,
-    queryFn: getCurrentMonthlyBook,
+    queryKey: [...currentMonthlyBookQueryKey, selectedBookId ?? 'current'],
+    queryFn: () => getMonthlyBook(selectedBookId ?? undefined),
     retry: false,
   });
 }

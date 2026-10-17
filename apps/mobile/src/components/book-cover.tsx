@@ -1,15 +1,13 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
-const CURRENT_BOOK_COVER_URL =
-  'https://image.aladin.co.kr/product/28784/70/cover500/8934949678_1.jpg';
-
 type BookCoverProps = {
   title: string;
+  imageUrl?: string | null;
   width?: number;
 };
 
-export function BookCover({ title, width = 150 }: BookCoverProps) {
+export function BookCover({ title, imageUrl, width = 150 }: BookCoverProps) {
   const height = Math.round(width * 1.53);
 
   return (
@@ -19,7 +17,7 @@ export function BookCover({ title, width = 150 }: BookCoverProps) {
         accessibilityLabel={`${title} 표지`}
         cachePolicy="memory-disk"
         contentFit="cover"
-        source={{ uri: CURRENT_BOOK_COVER_URL }}
+        source={imageUrl ? { uri: imageUrl } : undefined}
         style={[styles.cover, { width, height }]}
         transition={160}
       />
