@@ -3,17 +3,18 @@ import { MonthlyBookStatus, PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 const BookSeed = {
-  title: '우리는 여전히 삶을 사랑하는가',
-  author: '에리히 프롬',
+  title: '모순',
+  author: '양귀자',
+  coverImageUrl: 'https://image.aladin.co.kr/product/2584/37/cover500/s392131969_1.jpg',
   description:
-    '에리히 프롬의 미발표 유작을 라이너 풍크가 엮은 책. 현대인이 삶을 사랑하는 능력을 잃어가는 이유를 살피고, 살아 있음의 감각을 회복하는 길을 묻는다.',
+    '스물다섯 살 안진진이 서로 다른 삶을 약속하는 두 남자 사이에서 선택의 기로에 서는 이야기. 쌍둥이인 어머니와 이모의 엇갈린 인생을 지켜보며, 삶의 행복과 불행이 얼마나 모순적으로 얽혀 있는지를 그린다.',
   year: 2026,
-  month: 8,
+  month: 12,
   meetingDate: null,
   questions: [
-    '나는 삶을 사랑하고 있는가?\n프롬이 말하는 ‘삶을 사랑한다’는 것은 단순히 행복하거나 긍정적으로 사는 것과는 다르다. 그는 삶에 대한 적극적인 관심, 성장하려는 태도, 생명력이 있는 상태를 삶을 사랑하는 것으로 본다.\n그렇다면 나는 지금 내 삶을 ‘사랑하고 있다’고 말할 수 있을까? 내가 그렇게 느끼거나 느끼지 못하게 만드는 가장 큰 요인은 무엇일까?',
-    '내가 원하는 것 vs 사회가 원하게 만든 것\n프롬은 현대인이 자신의 욕망이라고 생각하는 것조차 사회가 만들어낸 욕망일 수 있다고 말한다. 우리는 좋은 직장, 돈, 성공, 인정, 안정 등을 원하지만 그것이 정말 내가 원하는 것인지 구분하기 어려울 때가 있다.\n지금 내가 중요하다고 생각하는 것들 중에서, ‘내가 진짜 원하는 것’과 ‘사회적으로 원해야 한다고 배운 것’은 각각 무엇일까?',
-    '나를 사랑하지 못하면서 타인을 사랑할 수 있을까?\n프롬은 사랑을 특정 대상에게 느끼는 감정이 아니라, 세상과 자신을 대하는 근본적인 긍정의 태도로 본다. 따라서 자기 자신에 대한 사랑과 타인에 대한 사랑은 서로 분리된 것이 아니라고 말한다.\n나는 나 자신을 충분히 사랑하지 못하면서도 다른 사람을 진심으로 사랑할 수 있다고 생각하는가?',
+    '진진은 나영규와의 결혼으로 무엇을 얻고 싶었을까?\n진진은 김장우에게 마음이 끌리면서도 결국 나영규와 결혼하기로 한다.\n- 진진이 그 선택으로 가장 얻고 싶었던 것은 무엇이었을까?\n- 그렇게 생각하게 된 장면은 어디였을까?\n- 반대로 진진이 그 선택으로 포기한 것은 무엇이었을까?',
+    '우리는 행복을 선택하는 걸까, 불행을 피하는 걸까?\n진진은 서로 다른 삶을 약속하는 두 남자 사이에서 선택의 기로에 놓인다. 김장우와의 삶이 행복을 좇는 선택이라면, 나영규와의 삶은 불행해질 가능성을 줄이는 선택에 가깝다.\n- 인생에서 중요한 선택을 할 때 나는 무엇을 기준으로 삼을까?\n- 경제적 안정, 사랑, 자유, 가족, 사회적 인정 중 나에게 가장 중요한 것은 무엇일까?\n- 지금까지 내가 내린 선택들은 김장우와 나영규 중 누구의 방식에 더 가까웠을까?',
+    '책 제목인 ‘모순’을 딱 한 장면에 붙인다면, 어느 장면을 고를까?\n《모순》에는 서로 어긋나는 마음이 동시에 존재하는 장면이 곳곳에 등장한다. 각자 ‘모순’이라는 제목이 가장 잘 어울린다고 느낀 장면을 하나씩 골라 보자.\n- 그 장면에서 어떤 두 마음이나 믿음이 함께 존재한다고 느꼈을까?\n- 우리 삶에도 그런 모순의 순간이 있었을까?',
   ],
 };
 
@@ -45,6 +46,7 @@ async function main() {
           where: { id: existingBook.id },
           data: {
             author: BookSeed.author,
+            coverImageUrl: BookSeed.coverImageUrl,
             description: BookSeed.description,
             meetingDate: BookSeed.meetingDate,
             status: MonthlyBookStatus.ACTIVE,
@@ -55,6 +57,7 @@ async function main() {
           data: {
             title: BookSeed.title,
             author: BookSeed.author,
+            coverImageUrl: BookSeed.coverImageUrl,
             description: BookSeed.description,
             year: BookSeed.year,
             month: BookSeed.month,
